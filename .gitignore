@@ -1,0 +1,7 @@
+CMakeList.txt
+
+*.o
+.idea
+cmake-build-debug
+build/*
+assignment1
