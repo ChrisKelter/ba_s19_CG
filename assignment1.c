@@ -113,7 +113,7 @@ int main(int argc, char **argv) {
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(winWidth, winHeight);
     glutInitWindowPosition(200, 100);
-    glutCreateWindow("CG Proseminar - Transformations");
+    glutCreateWindow("CG Proseminar - Assignment 1");
 
     /* callback makes sure the program is aware of its window size*/
     glutReshapeFunc(updateWindowSize);
@@ -170,19 +170,19 @@ void Initialize() {
 
     // Initialize planets
     // sun
-    SetScaleMatrix(.20f, .20f, .20f, objects[sun].Scale);
+    SetScaleMatrix(2.0f, 2.0f, 2.0f, objects[sun].Scale);
     SetTranslation(0, 0, 0, objects[sun].Translate);
 
     // earth
     SetScaleMatrix(1.1, 1.1, 1.1, objects[earth].Scale);
     SetTranslation(8, 0, 0, objects[earth].Translate);
-    objects[earth].orbitDuration = 40;
-    objects[earth].rotationDuration = 40;
+    objects[earth].orbitDuration = 365;
+    objects[earth].rotationDuration = 1;
 
     // moon
     SetScaleMatrix(0.4, 0.4, 0.4, objects[moon].Scale);
     SetTranslation(3, 0, 0, objects[moon].Translate);
-    objects[moon].orbitDuration = 20;
+    objects[moon].orbitDuration = 28;
 
     for (int i = 0; i < nbObjects; i++) {
         /* Initalize model matrices */
@@ -192,6 +192,11 @@ void Initialize() {
         SetIdentityMatrix(objects[i].OrbitMatrixAnimY);
         SetIdentityMatrix(objects[i].OrbitMatrixAnimZ);
         SetIdentityMatrix(objects[i].OrbitMatrixAnim);
+
+        SetIdentityMatrix(objects[i].RotationMatrixAnimX);
+        SetIdentityMatrix(objects[i].RotationMatrixAnimY);
+        SetIdentityMatrix(objects[i].RotationMatrixAnimZ);
+        SetIdentityMatrix(objects[i].RotationMatrixAnim);
     }
 
     /* Set projection transform */
@@ -235,25 +240,44 @@ void OnIdle() {
 
         //calculate and set self rotation of earth
         objects[earth].rotY = (float) fmod(objects[earth].rotY + delta / objects[earth].rotationDuration, 360.0);
-        SetRotationY(objects[earth].rotY, objects[earth].OrbitMatrixAnimY);
+        SetRotationY(objects[earth].rotY, objects[earth].RotationMatrixAnimY);
         updateRotationMatrix(&objects[earth]);
-        printFloatArray(objects[earth].RotationMatrixAnim, 16);
     }
 
+    //Reset Model Matrices
+    for (int i = 0; i < nbObjects; ++i) {
+        SetIdentityMatrix(objects[i].ModelMatrix);
+    }
     // scale sun
-    MultiplyMatrix(objects[sun].OrbitMatrixAnim, objects[sun].Scale, objects[sun].ModelMatrix);
+    MultiplyMatrix(objects[sun].ModelMatrix, objects[sun].Scale, objects[sun].ModelMatrix);
+//    MultiplyMatrix(objects[sun].ModelMatrix, objects[sun].RotationMatrixAnim, objects[sun].ModelMatrix);
+//    MultiplyMatrix(objects[sun].ModelMatrix, objects[sun].OrbitMatrixAnim, objects[sun].ModelMatrix);
+//    MultiplyMatrix(objects[sun].ModelMatrix, objects[sun].Translate, objects[sun].ModelMatrix);
 
-    // rotate, translate and scale earth
+    //printf("Model Sun");
+    //printFloatArray(objects[sun].ModelMatrix, 16);
+
+
+    // orbit, translate, rotate, scale
+    //MultiplyMatrix(objects[earth].ModelMatrix, objects[earth].OrbitMatrixAnim, objects[earth].ModelMatrix);
     MultiplyMatrix(objects[earth].OrbitMatrixAnim, objects[earth].Translate, objects[earth].ModelMatrix);
-    //MultiplyMatrix(objects[earth].ModelMatrix, objects[earth].RotationMatrixAnim, objects[earth].ModelMatrix);
+    MultiplyMatrix(objects[earth].ModelMatrix, objects[earth].RotationMatrixAnim, objects[earth].ModelMatrix);
     MultiplyMatrix(objects[earth].ModelMatrix, objects[earth].Scale, objects[earth].ModelMatrix);
 
+    //printf("Model Earth");
+    //printFloatArray(objects[earth].ModelMatrix, 16);
 
-    // position moon at earth and then rotate, translate and scale
+
+    // position moon at earth
     MultiplyMatrix(objects[earth].OrbitMatrixAnim, objects[earth].Translate, objects[moon].ModelMatrix);
+    //orbit , translate, rotate and scale earth
     MultiplyMatrix(objects[moon].ModelMatrix, objects[moon].OrbitMatrixAnim, objects[moon].ModelMatrix);
     MultiplyMatrix(objects[moon].ModelMatrix, objects[moon].Translate, objects[moon].ModelMatrix);
+    MultiplyMatrix(objects[moon].ModelMatrix, objects[moon].RotationMatrixAnim, objects[moon].ModelMatrix);
     MultiplyMatrix(objects[moon].ModelMatrix, objects[moon].Scale, objects[moon].ModelMatrix);
+
+    //printf("Model Moon");
+    //printFloatArray(objects[earth].ModelMatrix, 16);
 
 
     /* Issue display refresh */
