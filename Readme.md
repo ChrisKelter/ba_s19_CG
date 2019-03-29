@@ -1,14 +1,14 @@
-* PS Computher Graphics
+# PS Computher Graphics
 
-** Theory Assignments
+## Theory Assignments
 - Exercise 1
-    - Task
+    - [Task](./thery/1-exercise/Exercise1.pdf)
     - Solution
 - Exercise 2
-    - Task
+    - [Task](./thery/2-exercise/Exercise2.pdf)
     - Solution
 
-** Programming Assignments
+## Programming Assignments
 - Exercise 1
     - Task
     - Solution
