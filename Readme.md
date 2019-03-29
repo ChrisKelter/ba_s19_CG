@@ -10,5 +10,5 @@
 
 ## Programming Assignments
 - Exercise 1
-    - Task
+    - [Task](./Programming/1-exercise/Exercise1.pdf)
     - Solution
