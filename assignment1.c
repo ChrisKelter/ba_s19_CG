@@ -266,7 +266,7 @@ void OnIdle() {
     SetRotationY(calcRotationAngle(time, objects[uranus].orbitDuration), objects[uranus].OrbitMatrixAnim);
     MultiplyMatrix(objects[uranus].OrbitMatrixAnim, identityMatrix, objects[uranus].ModelMatrix);
 
-
+    // TODO : fix ellipse
     //Translate distance from center depends on time -> elliptic orbit
     float min_dist = 5;
     float max_dist = 30;
