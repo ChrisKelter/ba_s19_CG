@@ -159,7 +159,7 @@ void Initialize() {
     // Initialize planets
     for (int i = 0; i < nbObjects; i++) {
         /* Create meshes for planets*/
-        createCubeMesh(&objects[i]);
+        createPyramidMesh(&objects[i]);
         // Initialize object Matrices
         SetIdentityMatrix(objects[i].ModelMatrix);
         SetIdentityMatrix(objects[i].Scale);
@@ -261,17 +261,24 @@ void OnIdle() {
     MultiplyMatrix(objects[moon].ModelMatrix, objects[moon].Scale, objects[moon].ModelMatrix);
 
 
+    //uranus translate so ellipse is off center
+
+    SetTranslation( 10, 0, 0, objects[uranus].Translate);
+    MultiplyMatrix(identityMatrix, objects[uranus].Translate, objects[uranus].ModelMatrix);
+
 
     // uranus orbit
     SetRotationY(calcRotationAngle(time, objects[uranus].orbitDuration), objects[uranus].OrbitMatrixAnim);
-    MultiplyMatrix(objects[uranus].OrbitMatrixAnim, identityMatrix, objects[uranus].ModelMatrix);
+    MultiplyMatrix( objects[uranus].ModelMatrix, objects[uranus].OrbitMatrixAnim, objects[uranus].ModelMatrix);
 
     // TODO : fix ellipse
     //Translate distance from center depends on time -> elliptic orbit
-    float min_dist = 5;
-    float max_dist = 30;
+    float a = 30;
+    float b = 20;
     angle = calcRotationAngle(time, objects[uranus].orbitDuration);
-    float distance = (float) (min_dist + (1 + cos(angle * M_PI / 180)) / 2 * (max_dist - min_dist));
+
+    // ellipse formula for distance from center to line
+    float distance = (float) sqrt(1 / (pow(cos(angle * M_PI / 180) / a, 2) + pow(sin(angle * M_PI / 180) / b, 2)));
     SetTranslation( distance     , 0, 0, objects[uranus].Translate);
     MultiplyMatrix(objects[uranus].ModelMatrix, objects[uranus].Translate, objects[uranus].ModelMatrix);
 
@@ -460,7 +467,7 @@ void createPyramidMesh(Object *object) {
             0, 0, 1,
             0, 1, 0,
             1, 0, 0,
-            0, 0, 0,
+            1, 1, 0,
             1, 1, 1,
     };
 
