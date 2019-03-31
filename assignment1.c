@@ -54,6 +54,9 @@ enum DataID {
 int winWidth = 1000;
 int winHeight = 800;
 
+/* Factor by which animation speed is scaled */
+float speedScale = 1;
+
 /* Flag for starting/stopping animation */
 GLboolean anim = GL_TRUE;
 
@@ -70,9 +73,6 @@ GLuint ShaderProgram;
 float ProjectionMatrix[16];     /* Perspective projection matrix */
 float ViewMatrix[16];           /* Camera view matrix */
 
-
-/* Reference time for animation */
-int oldTime = 0;
 
 void Initialize();
 
@@ -91,9 +91,6 @@ void createCubeMesh(Object *object);
 void updateWindowSize(int width, int height);
 
 void printFloatMatrix(float *arr, int len);
-
-void printDoubleArray(double *arr, int len);
-
 
 /**
 * Main function to setup GLUT, GLEW, and enter rendering loop
@@ -228,6 +225,8 @@ void OnIdle() {
     /* time passed since start in ms*/
     int time = glutGet(GLUT_ELAPSED_TIME);
     printf("time: %d\n", time);
+
+    time = (int) (time * speedScale);
 
     float angle;
 
@@ -458,9 +457,9 @@ void createPyramidMesh(Object *object) {
     GLfloat vertex_buffer_data[] = { /* 5 pyramid vertices XYZ */
             -1, -1, -1,
             1, -1, -1,
-            1, 1, -1,
-            -1, 1, -1,
-            0, 0, 1
+            1, -1, 1,
+            -1, -1, 1,
+            0, 1, 0
     };
 
     GLfloat color_buffer_data[] = { /* RGB color values for 5 vertices */
