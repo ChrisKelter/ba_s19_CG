@@ -11,91 +11,102 @@
 #include "LoadShader.h"    /* Loading function for shader code */
 #include "Matrix.h"        /* Functions for matrix handling */
 
+
+/*----------------------------------------------------------------*/
+/* Various Definitions, Enums & Typedefs */
+
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
 
 typedef struct Object {
-
     GLuint VBO; // Vertex Buffer handle
     GLuint CBO; // Color Buffer Handle
     GLuint IBO; // Index Buffer Handle
     float ModelMatrix[16];
-
     float Translate[16];
     float Scale[16];
 
-    float orbitDuration;
     /* Transformation matrices for orbit*/
+    float orbitDuration;
     float OrbitMatrixAnim[16];
 
-    float rotationDuration;
     /* Transformation matrices for rotation around self*/
+    float rotationDuration;
     float RotationMatrixAnim[16];
 
+    /* Values for Ellipse Transformation */  
+    float ellipseBaseOffset[3]; //used to shift the ellipse off the center (x,y,z)
+    float ellipseForm[2]; //basically just the factors for height/width of ellipse (a,b)
+
+    /* Inclination */
+    float inclination;
 } Object;
 
 /* Number of objects in the scene */
 
-enum objectnames {
+enum planetNames {
     sun = 0,
     earth = 1,
-    moon = 2,
-    uranus = 3,
-    pluto = 4
+    pluto = 2,
+    uranus = 3
 };
 
-float identityMatrix[16];
+enum satelliteNames {
+    moon = 0
+};
 
-/* Indices to vertex attributes; in this case positon and color */
+/* Indices to vertex attributes; in this case positon only */
 enum DataID {
-    vPosition = 0,
-    vColor = 1
+    vPosition = 0, vColor = 1
 };
+
+
+/*----------------------------------------------------------------*/
+/* Function Declarations */
+void Initialize();
+void OnIdle();
+void Display();
+void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType);
+void CreateShaderProgram();
+void createPyramidMesh(Object *object);
+void createCubeMesh(Object *object);
+void updateWindowSize(int width, int height);
+float CalcRotAngle(int time, float duration);
+void InitializePlanets();
+void InitializeSatellites();
+void DisplayObjects(Object *objects, int arraySize);
+
 
 /*----------------------------------------------------------------*/
 /* Window parameters */
 int winWidth = 1000;
 int winHeight = 800;
 
-/* Factor by which animation speed is scaled */
-float speedScale = -1;
-
 /* Flag for starting/stopping animation */
 GLboolean anim = GL_TRUE;
+float speedScale = -1;
 
-#define nbObjects 5
-Object objects[nbObjects];
+/* Define the number of Planets and Satellites */
+#define nbPlanets 4
+#define nbSatellites 1
+Object planets[nbPlanets];
+Object satellites[nbSatellites];
 
 /* Strings for loading and storing shader code */
 static const char *VertexShaderString;
 static const char *FragmentShaderString;
-
 GLuint ShaderProgram;
 
 /* Matrices for uniform variables in vertex shader */
 float ProjectionMatrix[16];     /* Perspective projection matrix */
 float ViewMatrix[16];           /* Camera view matrix */
+float IdentityMatrix[16];
+int oldTime = 0;
 
 
-void Initialize();
-
-void OnIdle();
-
-void Display();
-
-void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType);
-
-void CreateShaderProgram();
-
-void createPyramidMesh(Object *object);
-
-void createCubeMesh(Object *object);
-
-void updateWindowSize(int width, int height);
-
-void printFloatMatrix(float *arr, int len);
-
+/*----------------------------------------------------------------*/
+/* OpenGL Basic Functions */
 /**
 * Main function to setup GLUT, GLEW, and enter rendering loop
 */
@@ -154,46 +165,12 @@ void Initialize() {
     /* Initialize matrices For view and Camera */
     SetIdentityMatrix(ProjectionMatrix);
     SetIdentityMatrix(ViewMatrix);
-    SetIdentityMatrix(identityMatrix);
+    SetIdentityMatrix(IdentityMatrix);
 
-
-    // Initialize planets
-    for (int i = 0; i < nbObjects; i++) {
-        /* Create meshes for planets*/
-        createCubeMesh(&objects[i]);
-        // Initialize object Matrices
-        SetIdentityMatrix(objects[i].ModelMatrix);
-        SetIdentityMatrix(objects[i].Scale);
-        SetIdentityMatrix(objects[i].Translate);
-        SetIdentityMatrix(objects[i].OrbitMatrixAnim);
-        SetIdentityMatrix(objects[i].RotationMatrixAnim);
-    }
-
-    // sun init
-    SetScaleMatrix(1.5, 1.5, 1.5, objects[sun].Scale);
-
-    // eath init
-    SetTranslation(10, 0, 0, objects[earth].Translate);
-    SetScaleMatrix(1, 1, 1, objects[earth].Scale);
-    objects[earth].orbitDuration = 20000;
-    objects[earth].rotationDuration = 2000;
-
-    // moon init
-    SetTranslation(3, 0, 0, objects[moon].Translate);
-    SetScaleMatrix(.5, .5, .5, objects[moon].Scale);
-    objects[moon].orbitDuration = 3000;
-
-    //uranus init
-    SetScaleMatrix(.75,.75,.75,objects[uranus].Scale);
-    objects[uranus].orbitDuration = 3000;
-    objects[uranus].rotationDuration = 750;
-
-    // pluto init
-    SetTranslation(30,0,0, objects[pluto].Translate);
-    SetScaleMatrix(.3,.3,.3,objects[pluto].Scale);
-    objects[pluto].orbitDuration = 10000;
-    objects[pluto].rotationDuration = 350;
-
+    /* We create all the planets */
+    InitializePlanets();
+    /* And all the satellites */
+    InitializeSatellites();
 
     /* Set projection transform */
     float aspect = (float) winWidth / winHeight;
@@ -211,102 +188,89 @@ void Initialize() {
 }
 
 /**
- * @param time passed time in ms
- * @param duration ms a whole circle should take
- * @return andgle in degree
- */
-float calcRotationAngle(int time, float duration) {
-    return fmodf(time / duration * 360.0f, 360);
-}
-
-/**
 * Function executed when no other events are processed;
 * set by call to glutIdleFunc()
 * holds code for animation
 */
 void OnIdle() {
 
-    /* time passed since start in ms*/
+    /* time passed since start in ms */
     int time = glutGet(GLUT_ELAPSED_TIME);
-
+    int delta = time - oldTime;
+    oldTime = time;
     time = (int) (time * speedScale);
-
     float angle;
 
-    // scale sun
-    MultiplyMatrix(objects[sun].Scale, identityMatrix, objects[sun].ModelMatrix);
 
-    // earth orbit (year)
-    SetRotationY(calcRotationAngle(time, objects[earth].orbitDuration), objects[earth].OrbitMatrixAnim);
-
-    // earth translate
-    MultiplyMatrix(objects[earth].OrbitMatrixAnim, objects[earth].Translate, objects[earth].ModelMatrix);
-
-    // move moon to center of earth
-    MultiplyMatrix(objects[earth].ModelMatrix, identityMatrix, objects[moon].ModelMatrix);
-
-    //earth rotate (day)
-    SetRotationY(calcRotationAngle(time, objects[earth].rotationDuration), objects[earth].RotationMatrixAnim);
-    MultiplyMatrix(objects[earth].ModelMatrix, objects[earth].RotationMatrixAnim, objects[earth].ModelMatrix);
-
-    //earth scale
-    MultiplyMatrix(objects[earth].ModelMatrix, objects[earth].Scale, objects[earth].ModelMatrix);
-
-    //moon orbit
-    SetRotationY(calcRotationAngle(time, objects[moon].orbitDuration), objects[moon].OrbitMatrixAnim);
-    MultiplyMatrix(objects[moon].ModelMatrix, objects[moon].OrbitMatrixAnim, objects[moon].ModelMatrix);
-
-    //moon Translate
-    MultiplyMatrix(objects[moon].ModelMatrix, objects[moon].Translate, objects[moon].ModelMatrix);
-
-    //moon scale
-    MultiplyMatrix(objects[moon].ModelMatrix, objects[moon].Scale, objects[moon].ModelMatrix);
+    if (anim && delta != 0) {
+        /* SUN */
+        // scale sun
+        MultiplyMatrix(planets[sun].Scale, IdentityMatrix, planets[sun].ModelMatrix);
 
 
-    //uranus translate so ellipse is off center
-    SetTranslation( 10, 0, 0, objects[uranus].Translate);
-    MultiplyMatrix(identityMatrix, objects[uranus].Translate, objects[uranus].ModelMatrix);
+        /* Earth & Moon */
+        // earth orbit (year)
+        SetRotationY(CalcRotAngle(time, planets[earth].orbitDuration), planets[earth].OrbitMatrixAnim);
+        // earth translate
+        MultiplyMatrix(planets[earth].OrbitMatrixAnim, planets[earth].Translate, planets[earth].ModelMatrix);
+        // move moon to center of earth
+        MultiplyMatrix(planets[earth].ModelMatrix, IdentityMatrix, satellites[moon].ModelMatrix);
+        //earth rotate (day)
+        SetRotationY(CalcRotAngle(time, planets[earth].rotationDuration), planets[earth].RotationMatrixAnim);
+        MultiplyMatrix(planets[earth].ModelMatrix, planets[earth].RotationMatrixAnim, planets[earth].ModelMatrix);
+        //earth scale
+        MultiplyMatrix(planets[earth].ModelMatrix, planets[earth].Scale, planets[earth].ModelMatrix);
+        //moon orbit
+        SetRotationY(CalcRotAngle(time, satellites[moon].orbitDuration), satellites[moon].OrbitMatrixAnim);
+        MultiplyMatrix(satellites[moon].ModelMatrix, satellites[moon].OrbitMatrixAnim, satellites[moon].ModelMatrix);
+        //moon Translate
+        MultiplyMatrix(satellites[moon].ModelMatrix, satellites[moon].Translate, satellites[moon].ModelMatrix);
+        //moon scale
+        MultiplyMatrix(satellites[moon].ModelMatrix, satellites[moon].Scale, satellites[moon].ModelMatrix);
 
 
-    // uranus orbit
-    SetRotationY(calcRotationAngle(time, objects[uranus].orbitDuration), objects[uranus].OrbitMatrixAnim);
-    MultiplyMatrix( objects[uranus].ModelMatrix, objects[uranus].OrbitMatrixAnim, objects[uranus].ModelMatrix);
+        /* Uranus */
+        //uranus translate so ellipse is off center
+        SetTranslation(
+            planets[uranus].ellipseBaseOffset[0],
+            planets[uranus].ellipseBaseOffset[1],
+            planets[uranus].ellipseBaseOffset[2],
+            planets[uranus].Translate);
+        MultiplyMatrix(IdentityMatrix, planets[uranus].Translate, planets[uranus].ModelMatrix);
+        // uranus orbit
+        SetRotationY(CalcRotAngle(time, planets[uranus].orbitDuration), planets[uranus].OrbitMatrixAnim);
+        MultiplyMatrix( planets[uranus].ModelMatrix, planets[uranus].OrbitMatrixAnim, planets[uranus].ModelMatrix);
 
-    //Translate distance from center depends on time -> elliptic orbit
-    float a = 30;
-    float b = 20;
-    angle = calcRotationAngle(time, objects[uranus].orbitDuration);
+        //Translate distance from center depends on time -> elliptic orbit
+        angle = CalcRotAngle(time, planets[uranus].orbitDuration);
+        // ellipse formula for distance from center to line
+        float distance = (float)
+            sqrt(1 / (pow(cos(angle * M_PI / 180) / planets[uranus].ellipseForm[0], 2)
+            + pow(sin(angle * M_PI / 180) / planets[uranus].ellipseForm[1], 2)));
+        SetTranslation( distance     , 0, 0, planets[uranus].Translate);
+        MultiplyMatrix(planets[uranus].ModelMatrix, planets[uranus].Translate, planets[uranus].ModelMatrix);
 
-    // ellipse formula for distance from center to line
-    float distance = (float) sqrt(1 / (pow(cos(angle * M_PI / 180) / a, 2) + pow(sin(angle * M_PI / 180) / b, 2)));
-    SetTranslation( distance     , 0, 0, objects[uranus].Translate);
-    MultiplyMatrix(objects[uranus].ModelMatrix, objects[uranus].Translate, objects[uranus].ModelMatrix);
-
-    // uranus rotate
-    SetRotationY(angle, objects[uranus].RotationMatrixAnim);
-    MultiplyMatrix(objects[uranus].ModelMatrix, objects[uranus].RotationMatrixAnim, objects[uranus].ModelMatrix);
-
-    //uranus scale
-    MultiplyMatrix(objects[uranus].ModelMatrix, objects[uranus].Scale, objects[uranus].ModelMatrix);
+        // uranus rotate
+        SetRotationY(angle, planets[uranus].RotationMatrixAnim);
+        MultiplyMatrix(planets[uranus].ModelMatrix, planets[uranus].RotationMatrixAnim, planets[uranus].ModelMatrix);
+        //uranus scale
+        MultiplyMatrix(planets[uranus].ModelMatrix, planets[uranus].Scale, planets[uranus].ModelMatrix);
 
 
-    //pluto incline
-    SetRotationZ(45,objects[pluto].RotationMatrixAnim);
-
-    //pluto orbit
-    SetRotationY(calcRotationAngle(time, objects[pluto].orbitDuration), objects[pluto].OrbitMatrixAnim);
-    MultiplyMatrix(objects[pluto].RotationMatrixAnim, objects[pluto].OrbitMatrixAnim, objects[pluto].ModelMatrix);
-
-    //pluto translate
-    MultiplyMatrix(objects[pluto].ModelMatrix, objects[pluto].Translate, objects[pluto].ModelMatrix);
-
-    //rotate pluto
-    SetRotationY(calcRotationAngle(time, objects[pluto].rotationDuration), objects[pluto].RotationMatrixAnim);
-    MultiplyMatrix(objects[pluto].ModelMatrix, objects[pluto].RotationMatrixAnim, objects[pluto].ModelMatrix);
-
-    //scale pluto
-    MultiplyMatrix(objects[pluto].ModelMatrix, objects[pluto].Scale, objects[pluto].ModelMatrix);
-
+        /* Pluto */
+        //pluto incline
+        SetRotationZ(planets[pluto].inclination,planets[pluto].RotationMatrixAnim);
+        //pluto orbit
+        SetRotationY(CalcRotAngle(time, planets[pluto].orbitDuration), planets[pluto].OrbitMatrixAnim);
+        MultiplyMatrix(planets[pluto].RotationMatrixAnim, planets[pluto].OrbitMatrixAnim, planets[pluto].ModelMatrix);
+        //pluto translate
+        MultiplyMatrix(planets[pluto].ModelMatrix, planets[pluto].Translate, planets[pluto].ModelMatrix);
+        //rotate pluto
+        SetRotationY(CalcRotAngle(time, planets[pluto].rotationDuration), planets[pluto].RotationMatrixAnim);
+        MultiplyMatrix(planets[pluto].ModelMatrix, planets[pluto].RotationMatrixAnim, planets[pluto].ModelMatrix);
+        //scale pluto
+        MultiplyMatrix(planets[pluto].ModelMatrix, planets[pluto].Scale, planets[pluto].ModelMatrix);
+    }
 
     /* Issue display refresh */
     glutPostRedisplay();
@@ -323,53 +287,9 @@ void Display() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     /* For each object in the scene */
-    for (int i = 0; i < nbObjects; i++) {
-        /* Bind buffer with vertex data of currently active object */
-        glEnableVertexAttribArray(vPosition);
-        glBindBuffer(GL_ARRAY_BUFFER, objects[i].VBO);
-        glVertexAttribPointer(vPosition, 3, GL_FLOAT, GL_FALSE, 0, 0);
+    DisplayObjects(planets, nbPlanets);
+    DisplayObjects(satellites, nbSatellites);
 
-        /* Bind color buffer */
-        glEnableVertexAttribArray(vColor);
-        glBindBuffer(GL_ARRAY_BUFFER, objects[i].CBO);
-        glVertexAttribPointer(vColor, 3, GL_FLOAT, GL_FALSE, 0, 0);
-
-        /* Bind index buffer */
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, objects[i].IBO);
-
-        GLint size;
-        glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
-
-        /* Associate program with uniform shader matrices */
-        GLint projectionUniform = glGetUniformLocation(ShaderProgram, "ProjectionMatrix");
-        if (projectionUniform == -1) {
-            fprintf(stderr, "Could not bind uniform ProjectionMatrix\n");
-            exit(-1);
-        }
-        glUniformMatrix4fv(projectionUniform, 1, GL_TRUE, ProjectionMatrix);
-
-        GLint ViewUniform = glGetUniformLocation(ShaderProgram, "ViewMatrix");
-        if (ViewUniform == -1) {
-            fprintf(stderr, "Could not bind uniform ViewMatrix\n");
-            exit(-1);
-        }
-        glUniformMatrix4fv(ViewUniform, 1, GL_TRUE, ViewMatrix);
-
-        GLint RotationUniform = glGetUniformLocation(ShaderProgram, "ModelMatrix");
-        if (RotationUniform == -1) {
-            fprintf(stderr, "Could not bind uniform ModelMatrix\n");
-            exit(-1);
-        }
-        glUniformMatrix4fv(RotationUniform, 1, GL_TRUE, objects[i].ModelMatrix);
-
-
-        /* Issue draw command, using indexed triangle list */
-        glDrawElements(GL_TRIANGLES, size / sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
-
-        /* Disable attributes */
-        glDisableVertexAttribArray(vPosition);
-        glDisableVertexAttribArray(vColor);
-    }
     /* Swap between front and back buffer */
     glutSwapBuffers();
 }
@@ -455,6 +375,131 @@ void CreateShaderProgram() {
 
     /* Put linked shader program into drawing pipeline */
     glUseProgram(ShaderProgram);
+}
+
+
+/*----------------------------------------------------------------*/
+/* Custom Functions */
+
+void InitializePlanets()
+{
+    //Create them
+    for(int i = 0; i < nbPlanets; i++)
+    {
+        createCubeMesh(&planets[i]);
+        SetIdentityMatrix(planets[i].ModelMatrix);
+        SetIdentityMatrix(planets[i].Scale);
+        SetIdentityMatrix(planets[i].Translate);
+        SetIdentityMatrix(planets[i].OrbitMatrixAnim);
+        SetIdentityMatrix(planets[i].RotationMatrixAnim);
+    }
+
+    //And initialize the values
+    
+    //sun init
+    SetScaleMatrix(1.5, 1.5, 1.5, planets[sun].Scale);
+
+    //earth init
+    SetTranslation(10, 0, 0, planets[earth].Translate);
+    SetScaleMatrix(1, 1, 1, planets[earth].Scale);
+    planets[earth].orbitDuration = 20000;
+    planets[earth].rotationDuration = 2000;
+
+    //uranus init
+    SetScaleMatrix(.75,.75,.75,planets[uranus].Scale);
+    planets[uranus].orbitDuration = 3000;
+    planets[uranus].rotationDuration = 750;
+    planets[uranus].ellipseBaseOffset[0] = 10; //x
+    planets[uranus].ellipseBaseOffset[1] = 0; //y
+    planets[uranus].ellipseBaseOffset[2] = 0; //z
+    planets[uranus].ellipseForm[0] = 30; //a
+    planets[uranus].ellipseForm[1] = 20; //b
+
+    //pluto init
+    SetTranslation(30,0,0, planets[pluto].Translate);
+    SetScaleMatrix(.3,.3,.3,planets[pluto].Scale);
+    planets[pluto].orbitDuration = 10000;
+    planets[pluto].rotationDuration = 350;
+    planets[pluto].inclination = 45;
+}
+
+void InitializeSatellites()
+{
+    for(int i = 0; i < nbSatellites; i++)
+    {
+        createPyramidMesh(&satellites[i]);
+        SetIdentityMatrix(satellites[i].ModelMatrix);
+        SetIdentityMatrix(satellites[i].Scale);
+        SetIdentityMatrix(satellites[i].Translate);
+        SetIdentityMatrix(satellites[i].OrbitMatrixAnim);
+        SetIdentityMatrix(satellites[i].RotationMatrixAnim);
+    }
+
+    /* And initialize them */
+    // moon init
+    SetTranslation(3, 0, 0, satellites[moon].Translate);
+    SetScaleMatrix(.5, .5, .5, satellites[moon].Scale);
+    satellites[moon].orbitDuration = 3000;
+}
+
+/**
+ * @param time passed time in ms
+ * @param duration ms a whole circle should take
+ * @return andgle in degree
+ */
+float CalcRotAngle(int time, float duration) {
+    return fmodf(time / duration * 360.0f, 360);
+}
+
+void DisplayObjects(Object *objects, int arraySize)
+{
+    for (int i = 0; i < arraySize; i++) {
+        /* Bind buffer with vertex data of currently active object */
+        glEnableVertexAttribArray(vPosition);
+        glBindBuffer(GL_ARRAY_BUFFER, objects[i].VBO);
+        glVertexAttribPointer(vPosition, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+        /* Bind color buffer */
+        glEnableVertexAttribArray(vColor);
+        glBindBuffer(GL_ARRAY_BUFFER, objects[i].CBO);
+        glVertexAttribPointer(vColor, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+        /* Bind index buffer */
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, objects[i].IBO);
+
+        GLint size;
+        glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+
+        /* Associate program with uniform shader matrices */
+        GLint projectionUniform = glGetUniformLocation(ShaderProgram, "ProjectionMatrix");
+        if (projectionUniform == -1) {
+            fprintf(stderr, "Could not bind uniform ProjectionMatrix\n");
+            exit(-1);
+        }
+        glUniformMatrix4fv(projectionUniform, 1, GL_TRUE, ProjectionMatrix);
+
+        GLint ViewUniform = glGetUniformLocation(ShaderProgram, "ViewMatrix");
+        if (ViewUniform == -1) {
+            fprintf(stderr, "Could not bind uniform ViewMatrix\n");
+            exit(-1);
+        }
+        glUniformMatrix4fv(ViewUniform, 1, GL_TRUE, ViewMatrix);
+
+        GLint RotationUniform = glGetUniformLocation(ShaderProgram, "ModelMatrix");
+        if (RotationUniform == -1) {
+            fprintf(stderr, "Could not bind uniform ModelMatrix\n");
+            exit(-1);
+        }
+        glUniformMatrix4fv(RotationUniform, 1, GL_TRUE, objects[i].ModelMatrix);
+
+
+        /* Issue draw command, using indexed triangle list */
+        glDrawElements(GL_TRIANGLES, size / sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
+
+        /* Disable attributes */
+        glDisableVertexAttribArray(vPosition);
+        glDisableVertexAttribArray(vColor);
+    }
 }
 
 /**
