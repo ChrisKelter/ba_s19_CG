@@ -4,7 +4,7 @@ LD = gcc
 OBJ = assignment1.o LoadShader.o Matrix.o Vector.o
 TARGET = assignment1
 
-CFLAGS = -g -Wall
+CFLAGS = -g -Wall -std=c99
 LDLIBS = -lm -lglut -lGLEW -lGL
 INCLUDES = -Isource
 
