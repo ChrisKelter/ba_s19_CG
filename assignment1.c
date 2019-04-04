@@ -55,7 +55,7 @@ int winWidth = 1000;
 int winHeight = 800;
 
 /* Factor by which animation speed is scaled */
-float speedScale = 1;
+float speedScale = -1;
 
 /* Flag for starting/stopping animation */
 GLboolean anim = GL_TRUE;
@@ -156,7 +156,7 @@ void Initialize() {
     // Initialize planets
     for (int i = 0; i < nbObjects; i++) {
         /* Create meshes for planets*/
-        createPyramidMesh(&objects[i]);
+        createCubeMesh(&objects[i]);
         // Initialize object Matrices
         SetIdentityMatrix(objects[i].ModelMatrix);
         SetIdentityMatrix(objects[i].Scale);
@@ -188,19 +188,19 @@ void Initialize() {
     SetTranslation(30,0,0, objects[pluto].Translate);
     SetScaleMatrix(.3,.3,.3,objects[pluto].Scale);
     objects[pluto].orbitDuration = 10000;
-    objects[pluto].rotationDuration = 10000;
+    objects[pluto].rotationDuration = 350;
 
 
     /* Set projection transform */
     float aspect = (float) winWidth / winHeight;
     float nearPlane = 1.0;
-    float farPlane = 500.0;
+    float farPlane = 300.0;
     SetPerspectiveMatrix(45.0, aspect, nearPlane, farPlane, ProjectionMatrix);
 
     /* Set viewing transform */
     float RotationMatrix[16];
     SetRotationX(15, RotationMatrix);
-    float camera_disp = -60.0f;
+    float camera_disp = -70.0f;
     SetTranslation(-10, -20, camera_disp, ViewMatrix);
     MultiplyMatrix(RotationMatrix, ViewMatrix, ViewMatrix);
 
@@ -224,7 +224,6 @@ void OnIdle() {
 
     /* time passed since start in ms*/
     int time = glutGet(GLUT_ELAPSED_TIME);
-    printf("time: %d\n", time);
 
     time = (int) (time * speedScale);
 
@@ -261,7 +260,6 @@ void OnIdle() {
 
 
     //uranus translate so ellipse is off center
-
     SetTranslation( 10, 0, 0, objects[uranus].Translate);
     MultiplyMatrix(identityMatrix, objects[uranus].Translate, objects[uranus].ModelMatrix);
 
@@ -270,7 +268,6 @@ void OnIdle() {
     SetRotationY(calcRotationAngle(time, objects[uranus].orbitDuration), objects[uranus].OrbitMatrixAnim);
     MultiplyMatrix( objects[uranus].ModelMatrix, objects[uranus].OrbitMatrixAnim, objects[uranus].ModelMatrix);
 
-    // TODO : fix ellipse
     //Translate distance from center depends on time -> elliptic orbit
     float a = 30;
     float b = 20;
@@ -295,10 +292,17 @@ void OnIdle() {
     //pluto orbit
     SetRotationY(calcRotationAngle(time, objects[pluto].orbitDuration), objects[pluto].OrbitMatrixAnim);
     MultiplyMatrix(objects[pluto].RotationMatrixAnim, objects[pluto].OrbitMatrixAnim, objects[pluto].ModelMatrix);
-    //printFloatMatrix(objects[pluto].OrbitMatrixAnim, 16);
 
     //pluto translate
     MultiplyMatrix(objects[pluto].ModelMatrix, objects[pluto].Translate, objects[pluto].ModelMatrix);
+
+    //rotate pluto
+    SetRotationY(calcRotationAngle(time, objects[pluto].rotationDuration), objects[pluto].RotationMatrixAnim);
+    MultiplyMatrix(objects[pluto].ModelMatrix, objects[pluto].RotationMatrixAnim, objects[pluto].ModelMatrix);
+
+    //scale pluto
+    MultiplyMatrix(objects[pluto].ModelMatrix, objects[pluto].Scale, objects[pluto].ModelMatrix);
+
 
     /* Issue display refresh */
     glutPostRedisplay();
@@ -556,22 +560,4 @@ void updateWindowSize(int width, int height) {
     winWidth = width;
     winHeight = height;
 }
-
-/**
- * Prints an matrix of float values with total length len
- * @param arr Array consisting of float values
- * @param len total Length of matrix to Print
- */
-void printFloatMatrix(float *arr, int len) {
-    int sidelen = (int) sqrt(len);
-    printf("[");
-    for (int i = 0; i < len; ++i) {
-        printf("%f, ", arr[i]);
-        if ((i % sidelen) == (sidelen-1)) {
-            printf("\n");
-        }
-    }
-    printf("]\n");
-}
-
 
