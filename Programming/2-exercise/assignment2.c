@@ -296,15 +296,52 @@ void OnIdle() {
 
         float RotationMatrix[16];
         float tmp[16];
+        float camPos[16];
+        SetIdentityMatrix(camPos);
+        SetIdentityMatrix(RotationMatrix);
 
-        SetRotationX(15, RotationMatrix);
-        SetRotationY(0, tmp);
+        // Translate to observed planet
+        MultiplyMatrix(camPos, planets[camera_following].PositionMatrix, camPos);
+
+        /*
+        //2. translate out (x)
+        SetTranslation(12, 0 , 0, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+
+        //3. Translate up (z)
+        SetTranslation(0, 8 , 0, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+
+
+
+
+        // down
+        SetRotationZ(25, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+
+        //4. Rotate 90deg?
+        SetRotationY(180, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+         */
+/*
+
+
+        SetRotationY(270, tmp);
         MultiplyMatrix(RotationMatrix, tmp, RotationMatrix);
 
 
-        SetTranslation(0, 1, 0, ViewMatrix);
-        MultiplyMatrix(ViewMatrix, RotationMatrix, ViewMatrix);
-        MultiplyMatrix(planets[camera_following].PositionMatrix, ViewMatrix, ViewMatrix);
+        SetTranslation(12, 0, 0, tmp);
+        MultiplyMatrix(tmp, RotationMatrix, camPos);
+        MultiplyMatrix(planets[camera_following].PositionMatrix, camPos, camPos);
+*/
+
+        MultiplyMatrix(camPos, IdentityMatrix, planets[moon].ModelMatrix);
+        MultiplyMatrix(camPos, IdentityMatrix, ViewMatrix);
+
+        printf("Moon: ");
+        printMatrix(planets[moon].ModelMatrix, 16);
+        printf("View: ");
+        printMatrix(ViewMatrix, 16);
 
 
     }
@@ -907,18 +944,7 @@ void Keyboard(unsigned char key, int x, int y) {
             CameraPoseChange[4] += walkspeed * 5;
             PositionCamera();
             break;
-
-        case 'x':
-        case 'X':
-            break;
-
-        case 'y':
-        case 'Y':
-            break;
-
-        case 'z':
-        case 'Z':
-
+        default:
             break;
     }
 
@@ -927,7 +953,7 @@ void Keyboard(unsigned char key, int x, int y) {
 
 
 /**
- * Prints an matrix of float values with total length len
+ * Prints a matrix of float values with total length len
  * @param arr Array consisting of float values
  * @param len total Length of matrix to Print
  */
