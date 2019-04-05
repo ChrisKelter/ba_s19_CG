@@ -41,7 +41,7 @@ typedef struct Object {
     float RotationMatrixAnim[16];
 
     /* Values for Ellipse Transformation */  
-    float orbitBaseOffset[3]; //used to shift the ellipse off the center (x,y,z)
+    float orbitBaseOffset[16]; //used to shift the ellipse off the center
     float ellipseForm[2]; //basically just the factors for height/width of ellipse (a,b)
 
     /* Inclination */
@@ -241,6 +241,10 @@ void OnIdle() {
     /* camera positioning*/
     if(camera_following > -1 && camera_following < nbPlanets){
 
+        Object cameraMarker;
+        createPyramidMesh(&cameraMarker);
+
+
         float RotationMatrix[16];
         float tmp[16];
 
@@ -271,23 +275,14 @@ void placePlanet(Object *object, int time) {
     // Translate to position of other Planet
     if(object->rotateAround>0){
         MultiplyMatrix(IdentityMatrix, planets[object->rotateAround].PositionMatrix, object->ModelMatrix);
-
-        //printf("after positioning to other planet:\n");
-        //printMatrix(object->ModelMatrix, 16);
     }
     else{
         SetIdentityMatrix(object->ModelMatrix);
     }
 
     // Translate for offcenter Rotation middlepoint
-    float offcenterTranslat[16];
-    SetTranslation(
-            object->orbitBaseOffset[0],
-            object->orbitBaseOffset[1],
-            object->orbitBaseOffset[2],
-            offcenterTranslat);
     // Translate to off
-    MultiplyMatrix(object->ModelMatrix, offcenterTranslat, object->ModelMatrix);
+    MultiplyMatrix(object->ModelMatrix, object->orbitBaseOffset, object->ModelMatrix);
 
     printf("after translation for off center orbit:\n");
     printMatrix(object->ModelMatrix, 16);
@@ -472,6 +467,7 @@ void InitializePlanets()
         SetIdentityMatrix(planets[i].Translate);
         SetIdentityMatrix(planets[i].OrbitMatrixAnim);
         SetIdentityMatrix(planets[i].RotationMatrixAnim);
+        SetIdentityMatrix(planets[i].orbitBaseOffset);
         planets[i].rotateAround = sun;
     }
 
@@ -490,9 +486,7 @@ void InitializePlanets()
     SetScaleMatrix(.75,.75,.75,planets[uranus].Scale);
     planets[uranus].orbitDuration = 3000;
     planets[uranus].rotationDuration = 750;
-    planets[uranus].orbitBaseOffset[0] = 10; //x
-    planets[uranus].orbitBaseOffset[1] = 0; //y
-    planets[uranus].orbitBaseOffset[2] = 0; //z
+    SetTranslation(10,0,0, planets[uranus].orbitBaseOffset);
     planets[uranus].ellipseForm[0] = 30; //a
     planets[uranus].ellipseForm[1] = 20; //b
 
