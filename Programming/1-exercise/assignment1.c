@@ -36,7 +36,7 @@ typedef struct Object {
     float RotationMatrixAnim[16];
 
     /* Values for Ellipse Transformation */  
-    float ellipseBaseOffset[3]; //used to shift the ellipse off the center (x,y,z)
+    float orbitBaseOffset[3]; //used to shift the ellipse off the center (x,y,z)
     float ellipseForm[2]; //basically just the factors for height/width of ellipse (a,b)
 
     /* Inclination */
@@ -232,9 +232,9 @@ void OnIdle() {
         /* Uranus */
         //uranus translate so ellipse is off center
         SetTranslation(
-            planets[uranus].ellipseBaseOffset[0],
-            planets[uranus].ellipseBaseOffset[1],
-            planets[uranus].ellipseBaseOffset[2],
+            planets[uranus].orbitBaseOffset[0],
+            planets[uranus].orbitBaseOffset[1],
+            planets[uranus].orbitBaseOffset[2],
             planets[uranus].Translate);
         MultiplyMatrix(IdentityMatrix, planets[uranus].Translate, planets[uranus].ModelMatrix);
         // uranus orbit
@@ -409,9 +409,9 @@ void InitializePlanets()
     SetScaleMatrix(.75,.75,.75,planets[uranus].Scale);
     planets[uranus].orbitDuration = 3000;
     planets[uranus].rotationDuration = 750;
-    planets[uranus].ellipseBaseOffset[0] = 10; //x
-    planets[uranus].ellipseBaseOffset[1] = 0; //y
-    planets[uranus].ellipseBaseOffset[2] = 0; //z
+    planets[uranus].orbitBaseOffset[0] = 10; //x
+    planets[uranus].orbitBaseOffset[1] = 0; //y
+    planets[uranus].orbitBaseOffset[2] = 0; //z
     planets[uranus].ellipseForm[0] = 30; //a
     planets[uranus].ellipseForm[1] = 20; //b
 

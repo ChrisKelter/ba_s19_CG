@@ -1,0 +1,898 @@
+/* Standard includes */
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+/* OpenGL includes */
+#include <GL/glew.h>
+#include <GL/freeglut.h>
+
+/* Local includes */
+#include "LoadShader.h"    /* Loading function for shader code */
+#include "Matrix.h"        /* Functions for matrix handling */
+#include "Vector.h"        /* Functions for vector handling */
+#include "OBJParser.h"     /* Loading function for triangle meshes in OBJ format */
+
+
+
+/*----------------------------------------------------------------*/
+/* Various Definitions, Enums & Typedefs */
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+typedef struct Object {
+    GLuint VBO; // Vertex Buffer handle
+    GLuint CBO; // Color Buffer Handle
+    GLuint IBO; // Index Buffer Handle
+    float ModelMatrix[16];
+    float Translate[16];
+    float Scale[16];
+
+    float PositionMatrix[16];
+
+    /* Transformation matrices for orbit*/
+    float orbitDuration;
+    float OrbitMatrixAnim[16];
+
+    /* Transformation matrices for rotation around self*/
+    float rotationDuration;
+    float RotationMatrixAnim[16];
+
+    /* Values for Ellipse Transformation */  
+    float orbitBaseOffset[3]; //used to shift the ellipse off the center (x,y,z)
+    float ellipseForm[2]; //basically just the factors for height/width of ellipse (a,b)
+
+    /* Inclination */
+    float inclination;
+
+    int rotateAround;
+} Object;
+
+/* Number of objects in the scene */
+
+enum planetNames {
+    sun = 0,
+    earth = 1,
+    pluto = 2,
+    uranus = 3,
+    moon = 4,
+};
+
+
+/* Indices to vertex attributes; in this case positon only */
+enum DataID {
+    vPosition = 0, vColor = 1
+};
+
+
+/*----------------------------------------------------------------*/
+/* Function Declarations */
+void Initialize();
+void OnIdle();
+void Display();
+void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType);
+void CreateShaderProgram();
+void createPyramidMesh(Object *object);
+void createCubeMesh(Object *object);
+void updateWindowSize(int width, int height);
+float CalcRotAngle(int time, float duration);
+void InitializePlanets();
+void DisplayObjects(Object *objects, int arraySize);
+void readMeshFile(char* filename, float scale, GLuint* VBO, GLuint* CBO, GLuint* IBO, Vector rgb);
+void Mouse(int button, int state, int x, int y);
+void Keyboard(unsigned char key, int x, int y);
+
+// debug helper function
+void printMatrix(float *arr, int len);
+
+void placePlanet(Object *object, int time);
+
+/* Window parameters */
+int winWidth = 1000;
+int winHeight = 800;
+
+/* Flag for starting/stopping animation */
+GLboolean anim = GL_TRUE;
+float speedScale = 1;
+
+/* Define the number of Planets */
+#define nbPlanets 5
+Object planets[nbPlanets];
+
+
+/* Strings for loading and storing shader code */
+static const char *VertexShaderString;
+static const char *FragmentShaderString;
+GLuint ShaderProgram;
+
+/* Matrices for uniform variables in vertex shader */
+float ProjectionMatrix[16];     /* Perspective projection matrix */
+float ViewMatrix[16];           /* Camera view matrix */
+float IdentityMatrix[16];
+int oldTime = 0;
+
+
+/* Globals for Camera Position */
+float cam_trans_x = 0;
+float cam_trans_y = 0;
+float camera_disp = -50;
+
+int camera_following = -1;
+
+
+
+
+
+/*----------------------------------------------------------------*/
+/* OpenGL Basic Functions */
+/**
+* Main function to setup GLUT, GLEW, and enter rendering loop
+*/
+int main(int argc, char **argv) {
+    /* Initialize GLUT; set double buffered window and RGBA color model */
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
+    glutInitWindowSize(winWidth, winHeight);
+    glutInitWindowPosition(200, 100);
+    glutCreateWindow("CG Proseminar - Assignment 1");
+
+    /* callback makes sure the program is aware of its window size*/
+    glutReshapeFunc(updateWindowSize);
+
+    /* Initialize GL extension wrangler */
+    GLenum res = glewInit();
+    if (res != GLEW_OK) {
+        fprintf(stderr, "Error: '%s'\n", glewGetErrorString(res));
+        return 1;
+    }
+
+    /* Setup scene and rendering parameters */
+    Initialize();
+
+    /* Specify callback functions;enter GLUT event processing loop,
+     * handing control over to GLUT */
+    glutIdleFunc(OnIdle);
+    glutDisplayFunc(Display);
+    glutKeyboardFunc(Keyboard);
+    glutMouseFunc(Mouse);
+
+    glutMainLoop();
+
+    /* ISO C requires main to return int */
+    return 0;
+}
+
+
+/**
+ * This function is called to initialize rendering elements, setup
+ * vertex buffer objects, and to setup the vertex and fragment shader;
+ */
+void Initialize() {
+
+    /* Set background (clear) color to dark olive */
+    glClearColor(0.0, 0.2, 0.2, 0.0);
+
+    /* Enable depth testing */
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
+
+    // Only show Mesh
+    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
+    /* Setup shaders and shader program */
+    CreateShaderProgram();
+
+    /* Initialize matrices For view and Camera */
+    SetIdentityMatrix(ProjectionMatrix);
+    SetIdentityMatrix(ViewMatrix);
+    SetIdentityMatrix(IdentityMatrix);
+
+    /* We create all the planets */
+    InitializePlanets();
+
+    /* Set projection transform */
+    float aspect = (float) winWidth / winHeight;
+    float nearPlane = 1.0;
+    float farPlane = 300.0;
+    SetPerspectiveMatrix(45.0, aspect, nearPlane, farPlane, ProjectionMatrix);
+
+    /* Set viewing transform */
+    float RotationMatrix[16];
+    SetRotationX(15, RotationMatrix);
+    camera_disp = -70.0f;
+    cam_trans_x = -10;
+    cam_trans_y = -20;
+
+    SetTranslation(cam_trans_x, cam_trans_y, camera_disp, ViewMatrix);
+    MultiplyMatrix(RotationMatrix, ViewMatrix, ViewMatrix);
+
+}
+
+/**
+* Function executed when no other events are processed;
+* set by call to glutIdleFunc()
+* holds code for animation
+*/
+void OnIdle() {
+
+    /* time passed since start in ms */
+    int time = glutGet(GLUT_ELAPSED_TIME);
+    int delta = time - oldTime;
+    oldTime = time;
+    time = (int) (time * speedScale);
+    float angle;
+
+    anim = 1;
+    if(!anim){
+        time = 0;
+    }
+
+    if (delta != 0) {
+        for (int i = 0; i < nbPlanets; ++i) {
+            printf("\n\n--------------------------------\n\n");
+            printf("Planet Number %d \n", i);
+            placePlanet(&planets[i], time);
+        }
+
+    }
+
+    /* camera positioning*/
+    if(camera_following > -1 && camera_following < nbPlanets){
+
+        float RotationMatrix[16];
+        float tmp[16];
+
+        SetRotationX(15, RotationMatrix);
+        SetRotationY(90, tmp);
+        MultiplyMatrix(RotationMatrix, tmp, RotationMatrix);
+
+
+        SetTranslation(0 ,1, 0, ViewMatrix);
+        MultiplyMatrix(ViewMatrix, RotationMatrix, ViewMatrix);
+        MultiplyMatrix(planets[camera_following].PositionMatrix, ViewMatrix, ViewMatrix);
+
+
+        SetRotationX(15, RotationMatrix);
+        MultiplyMatrix(ViewMatrix, IdentityMatrix, planets[moon].ModelMatrix);
+        SetTranslation(cam_trans_x, cam_trans_y, camera_disp, ViewMatrix);
+        MultiplyMatrix(RotationMatrix, ViewMatrix, ViewMatrix);
+
+    }
+
+    /* Issue display refresh */
+    glutPostRedisplay();
+}
+
+void placePlanet(Object *object, int time) {
+
+    float angle;
+    // Translate to position of other Planet
+    if(object->rotateAround>0){
+        MultiplyMatrix(IdentityMatrix, planets[object->rotateAround].PositionMatrix, object->ModelMatrix);
+
+        //printf("after positioning to other planet:\n");
+        //printMatrix(object->ModelMatrix, 16);
+    }
+    else{
+        SetIdentityMatrix(object->ModelMatrix);
+    }
+
+    // Translate for offcenter Rotation middlepoint
+    float offcenterTranslat[16];
+    SetTranslation(
+            object->orbitBaseOffset[0],
+            object->orbitBaseOffset[1],
+            object->orbitBaseOffset[2],
+            offcenterTranslat);
+    // Translate to off
+    MultiplyMatrix(object->ModelMatrix, offcenterTranslat, object->ModelMatrix);
+
+    printf("after translation for off center orbit:\n");
+    printMatrix(object->ModelMatrix, 16);
+
+    // 1. Rotation for Orbit
+    // 1.1 Rotation around z for inclined orbit
+    if(object->inclination != 0){
+        SetRotationZ(object->inclination, object->RotationMatrixAnim);
+        MultiplyMatrix(object->ModelMatrix, object->RotationMatrixAnim ,object->ModelMatrix);
+
+        //printf("after rot z for inclined orbit:\n");
+        //printMatrix(object->ModelMatrix, 16);
+    }
+
+
+    // 1.2 Rotation around y axis for orbit
+    if(object->orbitDuration!=0){
+        angle = CalcRotAngle(time, object->orbitDuration);
+        SetRotationY(angle, object->OrbitMatrixAnim);
+        MultiplyMatrix(object->ModelMatrix, object->OrbitMatrixAnim, object->ModelMatrix);
+
+        // printf("after rot y for orbit:\n");
+        // printMatrix(object->ModelMatrix, 16);
+    }
+
+
+    // 2. Translation for Orbit
+
+    if(object->ellipseForm[0]!= 0 && object->ellipseForm[1]!=0){
+        // printf("elliptical orbit\n");
+        //Translate distance from center depends on time -> elliptic orbit
+        // ellipse formula for distance from center to line
+        float distance = (float)
+                sqrt(1 / (pow(cos(angle * M_PI / 180) / object->ellipseForm[0], 2)
+                          + pow(sin(angle * M_PI / 180) / object->ellipseForm[1], 2)));
+        SetTranslation( distance     , 0, 0, object->Translate);
+        MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
+    }
+    else{
+        // printf("normal round orbit\n");
+        // printMatrix(object->Translate, 16);
+        MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
+    }
+
+    //printf("after translation x for for orbit:\n");
+    //printMatrix(object->ModelMatrix, 16);
+
+
+//    MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
+    // 3. Save Position
+    MultiplyMatrix(object->ModelMatrix, IdentityMatrix, object->PositionMatrix);
+
+
+    // 4. Rotation around Self
+    if(object->rotationDuration!=0){
+        SetRotationY(CalcRotAngle(time, object->rotationDuration), object->RotationMatrixAnim);
+        MultiplyMatrix(object->ModelMatrix, object->RotationMatrixAnim, object->ModelMatrix);
+
+        //printf("after rotation around self:\n");
+        //printMatrix(object->ModelMatrix, 16);
+    }
+
+    // 5. Scale
+    MultiplyMatrix(object->ModelMatrix, object->Scale, object->ModelMatrix);
+
+    //printf("Final Planet Position:\n");
+    //printMatrix(object->ModelMatrix, 16);
+}
+
+/**
+ * This function is called when the content of the window needs to be drawn/redrawn.
+ * It has been specified through 'glutDisplayFunc()';
+ * Enable vertex attributes, create binding between C program and * attribute name in shader,
+ * provide data for uniform variables
+ */
+void Display() {
+    /* Clear window; color specified in 'Initialize()' */
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    /* For each object in the scene */
+    DisplayObjects(planets, nbPlanets);
+
+    /* Swap between front and back buffer */
+    glutSwapBuffers();
+}
+
+/**
+ * This function creates and adds individual shaders
+ */
+void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType) {
+    /* Create shader object */
+    GLuint ShaderObj = glCreateShader(ShaderType);
+
+    if (ShaderObj == 0) {
+        fprintf(stderr, "Error creating shader type %d\n", ShaderType);
+        exit(0);
+    }
+
+    /* Associate shader source code string with shader object */
+    glShaderSource(ShaderObj, 1, &ShaderCode, NULL);
+
+    GLint success = 0;
+    GLchar InfoLog[1024];
+
+    /* Compile shader source code */
+    glCompileShader(ShaderObj);
+    glGetShaderiv(ShaderObj, GL_COMPILE_STATUS, &success);
+
+    if (!success) {
+        glGetShaderInfoLog(ShaderObj, 1024, NULL, InfoLog);
+        fprintf(stderr, "Error compiling shader type %d: '%s'\n", ShaderType, InfoLog);
+        exit(1);
+    }
+
+    /* Associate shader with shader program */
+    glAttachShader(ShaderProgram, ShaderObj);
+}
+
+/**
+ * This function creates the shader program;
+ * vertex and fragment shaders are loaded and linked into program;
+ * final shader program is put into the rendering pipeline
+ */
+void CreateShaderProgram() {
+    /* Allocate shader object */
+    ShaderProgram = glCreateProgram();
+
+    if (ShaderProgram == 0) {
+        fprintf(stderr, "Error creating shader program\n");
+        exit(1);
+    }
+
+    /* Load shader code from file */
+    VertexShaderString = LoadShader("shaders/vertexshader.vs");
+    FragmentShaderString = LoadShader("shaders/fragmentshader.fs");
+
+    /* Separately add vertex and fragment shader to program */
+    AddShader(ShaderProgram, VertexShaderString, GL_VERTEX_SHADER);
+    AddShader(ShaderProgram, FragmentShaderString, GL_FRAGMENT_SHADER);
+
+    GLint Success = 0;
+    GLchar ErrorLog[1024];
+
+    /* Link shader code into executable shader program */
+    glLinkProgram(ShaderProgram);
+
+    /* Check results of linking step */
+    glGetProgramiv(ShaderProgram, GL_LINK_STATUS, &Success);
+
+    if (Success == 0) {
+        glGetProgramInfoLog(ShaderProgram, sizeof(ErrorLog), NULL, ErrorLog);
+        fprintf(stderr, "Error linking shader program: '%s'\n", ErrorLog);
+        exit(1);
+    }
+
+    /* Check if shader program can be executed */
+    glValidateProgram(ShaderProgram);
+    glGetProgramiv(ShaderProgram, GL_VALIDATE_STATUS, &Success);
+
+    if (!Success) {
+        glGetProgramInfoLog(ShaderProgram, sizeof(ErrorLog), NULL, ErrorLog);
+        fprintf(stderr, "Invalid shader program: '%s'\n", ErrorLog);
+        exit(1);
+    }
+
+    /* Put linked shader program into drawing pipeline */
+    glUseProgram(ShaderProgram);
+}
+
+
+/*----------------------------------------------------------------*/
+/* Custom Functions */
+
+void InitializePlanets()
+{
+    //Create them
+    for(int i = 0; i < nbPlanets; i++)
+    {
+        createCubeMesh(&planets[i]);
+        SetIdentityMatrix(planets[i].ModelMatrix);
+        SetIdentityMatrix(planets[i].Scale);
+        SetIdentityMatrix(planets[i].Translate);
+        SetIdentityMatrix(planets[i].OrbitMatrixAnim);
+        SetIdentityMatrix(planets[i].RotationMatrixAnim);
+        planets[i].rotateAround = sun;
+    }
+
+    //And initialize the values
+    
+    //sun init
+    SetScaleMatrix(1.5, 1.5, 1.5, planets[sun].Scale);
+
+    //earth init
+    SetTranslation(10, 0, 0, planets[earth].Translate);
+    SetScaleMatrix(1, 1, 1, planets[earth].Scale);
+    planets[earth].orbitDuration = 20000;
+    planets[earth].rotationDuration = 2000;
+
+    //uranus init
+    SetScaleMatrix(.75,.75,.75,planets[uranus].Scale);
+    planets[uranus].orbitDuration = 3000;
+    planets[uranus].rotationDuration = 750;
+    planets[uranus].orbitBaseOffset[0] = 10; //x
+    planets[uranus].orbitBaseOffset[1] = 0; //y
+    planets[uranus].orbitBaseOffset[2] = 0; //z
+    planets[uranus].ellipseForm[0] = 30; //a
+    planets[uranus].ellipseForm[1] = 20; //b
+
+    //pluto init
+    SetTranslation(30,0,0, planets[pluto].Translate);
+    SetScaleMatrix(.3,.3,.3,planets[pluto].Scale);
+    planets[pluto].orbitDuration = 10000;
+    planets[pluto].rotationDuration = 350;
+    planets[pluto].inclination = 45;
+
+    // moon init
+    createPyramidMesh(&planets[moon]);
+
+    SetTranslation(3, 0, 0, planets[moon].Translate);
+    SetScaleMatrix(.5, .5, .5, planets[moon].Scale);
+    planets[moon].orbitDuration = 3000;
+    planets[moon].rotateAround = earth;
+}
+
+
+/**
+ * @param time passed time in ms
+ * @param duration ms a whole circle should take
+ * @return andgle in degree
+ */
+float CalcRotAngle(int time, float duration) {
+    return fmodf(time / duration * 360.0f, 360);
+}
+
+void DisplayObjects(Object *objects, int arraySize)
+{
+    for (int i = 0; i < arraySize; i++) {
+        /* Bind buffer with vertex data of currently active object */
+        glEnableVertexAttribArray(vPosition);
+        glBindBuffer(GL_ARRAY_BUFFER, objects[i].VBO);
+        glVertexAttribPointer(vPosition, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+        /* Bind color buffer */
+        glEnableVertexAttribArray(vColor);
+        glBindBuffer(GL_ARRAY_BUFFER, objects[i].CBO);
+        glVertexAttribPointer(vColor, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+        /* Bind index buffer */
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, objects[i].IBO);
+
+        GLint size;
+        glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+
+        /* Associate program with uniform shader matrices */
+        GLint projectionUniform = glGetUniformLocation(ShaderProgram, "ProjectionMatrix");
+        if (projectionUniform == -1) {
+            fprintf(stderr, "Could not bind uniform ProjectionMatrix\n");
+            exit(-1);
+        }
+        glUniformMatrix4fv(projectionUniform, 1, GL_TRUE, ProjectionMatrix);
+
+        GLint ViewUniform = glGetUniformLocation(ShaderProgram, "ViewMatrix");
+        if (ViewUniform == -1) {
+            fprintf(stderr, "Could not bind uniform ViewMatrix\n");
+            exit(-1);
+        }
+        glUniformMatrix4fv(ViewUniform, 1, GL_TRUE, ViewMatrix);
+
+        GLint RotationUniform = glGetUniformLocation(ShaderProgram, "ModelMatrix");
+        if (RotationUniform == -1) {
+            fprintf(stderr, "Could not bind uniform ModelMatrix\n");
+            exit(-1);
+        }
+        glUniformMatrix4fv(RotationUniform, 1, GL_TRUE, objects[i].ModelMatrix);
+
+
+        /* Issue draw command, using indexed triangle list */
+        glDrawElements(GL_TRIANGLES, size / sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
+
+        /* Disable attributes */
+        glDisableVertexAttribArray(vPosition);
+        glDisableVertexAttribArray(vColor);
+    }
+}
+
+/**
+ * Creates the Mesh and color values for a Rainbow colored pyramid
+ * @param object Object whose color buffer, index buffer and vertex buffer will be set
+ */
+void createPyramidMesh(Object *object) {
+    GLfloat vertex_buffer_data[] = { /* 5 pyramid vertices XYZ */
+            -1, -1, -1,
+            1, -1, -1,
+            1, -1, 1,
+            -1, -1, 1,
+            0, 1, 0
+    };
+
+    GLfloat color_buffer_data[] = { /* RGB color values for 5 vertices */
+            0, 0, 1,
+            0, 1, 0,
+            1, 0, 0,
+            1, 1, 0,
+            1, 1, 1,
+    };
+
+    GLushort index_buffer_data[] = { /* Indices of 6*2 triangles (6 sides) */
+            0, 1, 2,
+            2, 3, 0,
+            0, 1, 4,
+            1, 2, 4,
+            2, 3, 4,
+            2, 0, 4
+    };
+
+    glGenBuffers(1, &object->VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, object->VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_buffer_data), vertex_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, &object->IBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object->IBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, &object->CBO);
+    glBindBuffer(GL_ARRAY_BUFFER, object->CBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
+}
+
+/**
+ * Creates the Mesh and color values for a Rainbow colored cube
+ * @param object Object whose color buffer, index buffer and vertex buffer will be set
+ */
+void createCubeMesh(Object *object) {
+    GLfloat vertex_buffer_data[] = { /* 8 cube vertices XYZ */
+            -1, -1, 1,
+            1, -1, 1,
+            1, 1, 1,
+            -1, 1, 1,
+            -1, -1, -1,
+            1, -1, -1,
+            1, 1, -1,
+            -1, 1, -1,
+    };
+
+    GLfloat color_buffer_data[] = { /* RGB color values for 8 vertices */
+            0, 0, 1,
+            1, 0, 1,
+            1, 1, 1,
+            0, 1, 1,
+            0, 0, 0,
+            1, 0, 0,
+            1, 1, 0,
+            0, 1, 0,
+    };
+
+    GLushort index_buffer_data[] = { /* Indices of 6*2 triangles (6 sides) */
+            0, 1, 2,
+            2, 3, 0,
+            1, 5, 6,
+            6, 2, 1,
+            7, 6, 5,
+            5, 4, 7,
+            4, 0, 3,
+            3, 7, 4,
+            4, 5, 1,
+            1, 0, 4,
+            3, 2, 6,
+            6, 7, 3,
+    };
+
+    glGenBuffers(1, &object->VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, object->VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_buffer_data), vertex_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, &object->IBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object->IBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, &object->CBO);
+    glBindBuffer(GL_ARRAY_BUFFER, object->CBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
+}
+
+/**
+ * Updates the global state of the window size
+ * @param width Window width in pixel
+ * @param height Window height in pixel
+ */
+void updateWindowSize(int width, int height) {
+    winWidth = width;
+    winHeight = height;
+}
+
+/******************************************************************
+*
+* readMeshFile
+*
+* This function read the content of an OBJ file and then fill the
+* buffer objects with the data
+*
+* Inpute: filename = name of file.obj
+*         scale = uniform scale factor applied to the vertices
+*         VBO = pointer to the Vertex buffer object to fill
+*         CBO = pointer to the Color buffer object to fill
+*         IBO = pointer to the Index buffer object to fill
+*         rgb = 3D vector containing the color of the object (r=x, g=y, b=z)
+*******************************************************************/
+
+void readMeshFile(char* filename, float scale, GLuint* VBO, GLuint* CBO, GLuint* IBO, Vector rgb)
+{
+    /* Structure for loading of OBJ data */
+    obj_scene_data data;
+
+    /* Load first OBJ model */
+    int success = parse_obj_scene(&data, filename);
+
+    if(!success)
+        printf("Could not load file. Exiting.\n");
+
+    /*  Copy mesh data from structs into appropriate arrays */
+    int vert = data.vertex_count;
+    int indx = data.face_count;
+
+    GLfloat* vertex_buffer_data = (GLfloat*) calloc (vert*3, sizeof(GLfloat));
+    GLfloat* color_buffer_data = (GLfloat*) calloc (vert*3, sizeof(GLfloat));
+    GLushort* index_buffer_data = (GLushort*) calloc (indx*3, sizeof(GLushort));
+
+    /* Vertices */
+    for(int i=0; i<vert; i++)
+    {
+        vertex_buffer_data[i*3] = (GLfloat)(*data.vertex_list[i]).e[0]*scale;
+        vertex_buffer_data[i*3+1] = (GLfloat)(*data.vertex_list[i]).e[1]*scale;
+        vertex_buffer_data[i*3+2] = (GLfloat)(*data.vertex_list[i]).e[2]*scale;
+    }
+
+    /* Colors */
+    for(int i=0; i<vert; i++)
+    {
+        color_buffer_data[i*3] = (GLfloat)(rgb.x);
+        color_buffer_data[i*3+1] = (GLfloat)(rgb.y);
+        color_buffer_data[i*3+2] = (GLfloat)(rgb.z);
+    }
+
+    /* Indices */
+    for(int i=0; i<indx; i++)
+    {
+        index_buffer_data[i*3] = (GLushort)(*data.face_list[i]).vertex_index[0];
+        index_buffer_data[i*3+1] = (GLushort)(*data.face_list[i]).vertex_index[1];
+        index_buffer_data[i*3+2] = (GLushort)(*data.face_list[i]).vertex_index[2];
+    }
+
+    /* Create buffer objects and load data into buffers*/
+    glGenBuffers(1, VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, *VBO);
+    glBufferData(GL_ARRAY_BUFFER, data.vertex_count*3*sizeof(GLfloat), vertex_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, IBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, *IBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count*3*sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, CBO);
+    glBindBuffer(GL_ARRAY_BUFFER, *CBO);
+    glBufferData(GL_ARRAY_BUFFER, data.vertex_count*3*sizeof(GLfloat), color_buffer_data, GL_STATIC_DRAW);
+}
+
+
+/******************************************************************
+*
+* Mouse
+*
+* Function is called on mouse button press; has been seta
+* with glutMouseFunc(), x and y specify mouse coordinates,
+* but are not used here.
+*
+*******************************************************************/
+
+void Mouse(int button, int state, int x, int y)
+{
+    if(state == GLUT_DOWN)
+    {
+        printf("mouse pressed with button %d.\n"
+               "Mouse State is %d \n"
+               "Mouse Position is (%d,%d)\n\n", button, state, x, y);
+    }
+
+    glutPostRedisplay();
+}
+
+
+/******************************************************************
+*
+* Keyboard
+*
+* Function to be called on key press in window; set by
+* glutKeyboardFunc(); x and y specify mouse position on keypress;
+* not used in this example
+*
+*******************************************************************/
+
+void Keyboard(unsigned char key, int x, int y)
+{
+    /* Here we change the rotation axis when a key is pressed */
+    printf("Key [%c] was pressed\n at position (%d,%d)\n\n", key, x, y);
+
+
+
+    float RotationMatrix[16];
+
+
+
+    switch( key )
+    {
+
+        case '0':
+            printf("follow sun");
+            camera_following = sun;
+            break;
+
+        case '1':
+            printf("follow earth");
+            camera_following = earth;
+            break;
+
+        case '2':
+            printf("follow uranus");
+            camera_following = uranus;
+            break;
+
+        case '3':
+            printf("follow pluto");
+            camera_following = pluto;
+            break;
+
+
+        case '^':
+            camera_following = -1;
+
+            SetRotationX(15, RotationMatrix);
+            SetTranslation(cam_trans_x, cam_trans_y, camera_disp, ViewMatrix);
+            MultiplyMatrix(RotationMatrix, ViewMatrix, ViewMatrix);
+
+            break;
+
+        case ' ':
+            camera_following = -1;
+            break;
+
+
+        case 'w':
+            /* Set viewing transform */
+            break;
+
+        case 'a':
+            cam_trans_x -= .5;
+
+            SetRotationX(15, RotationMatrix);
+            SetTranslation(cam_trans_x, cam_trans_y, camera_disp, ViewMatrix);
+            MultiplyMatrix(RotationMatrix, ViewMatrix, ViewMatrix);
+            break;
+
+
+        case 'd':
+            cam_trans_x += .5;
+
+            SetRotationX(15, RotationMatrix);
+            SetTranslation(cam_trans_x, cam_trans_y, camera_disp, ViewMatrix);
+            MultiplyMatrix(RotationMatrix, ViewMatrix, ViewMatrix);
+            break;
+
+
+        case 'x': case 'X':
+            break;
+
+        case 'y': case 'Y':
+            break;
+
+        case 'z': case 'Z':
+
+            break;
+
+        case 'q': case 'Q':
+            exit(0);
+            break;
+    }
+
+    printMatrix(ViewMatrix, 16);
+
+    glutPostRedisplay();
+}
+
+
+/**
+ * Prints an matrix of float values with total length len
+ * @param arr Array consisting of float values
+ * @param len total Length of matrix to Print
+ */
+void printMatrix(float *arr, int len) {
+    int sidelen = (int) sqrt(len);
+    printf("[");
+    for (int i = 0; i < len; ++i) {
+        printf("%f, ", arr[i]);
+        if ((i % sidelen) == (sidelen-1)) {
+            printf("\n");
+        }
+    }
+    printf("]\n");
+}
+
