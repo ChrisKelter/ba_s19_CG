@@ -8,3 +8,8 @@ add_custom_target(assignment2 COMMAND make -C ${example2_SOURCE_DIR}
 
 
 include_directories(assignment2 source)
+
+
+project(_2)
+add_executable(_2 assignment2.c)
+include_directories(_2 source)
