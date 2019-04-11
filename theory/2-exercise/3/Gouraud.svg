@@ -1,0 +1,891 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+
+<svg 
+     version="1.1"
+     baseProfile="full"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:ev="http://www.w3.org/2001/xml-events"
+     width="28.260204646971296cm"
+     height="16.609591737543383cm"
+     viewBox="0 0 1418 832"
+     >
+<title>
+
+</title>
+<g stroke-linejoin="miter" stroke-dashoffset="0.0000" stroke-dasharray="none" stroke-width="1.0000" stroke-miterlimit="10.000" stroke-linecap="square">
+<g id="misc">
+</g><!-- misc -->
+<g id="layer0">
+<clipPath id="clipcf929d05-1bc2-4cc1-8a1b-56c5e9abb271">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip1)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 77.149 203.00 L 77.149 705.12"/>
+<title>Strecke g</title>
+<desc>Strecke g: Strecke D, A</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip1 -->
+<clipPath id="clip840ef78b-3659-4558-9e45-c32f781ea7a6">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip2)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 77.149 203.00 L 579.27 203.00"/>
+<title>Strecke h</title>
+<desc>Strecke h: Strecke D, C</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip2 -->
+<clipPath id="clipeac0fde6-bc77-4575-bae3-60ea1cc4313b">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip3)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 579.27 203.00 L 579.27 705.12"/>
+<title>Strecke i</title>
+<desc>Strecke i: Strecke C, B</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip3 -->
+<clipPath id="clip08aac42d-ea8a-49e0-af5b-63963fd20918">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip4)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 77.149 705.12 L 579.27 705.12"/>
+<title>Strecke j</title>
+<desc>Strecke j: Strecke A, B</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip4 -->
+<clipPath id="clipbfa658bd-d6ed-47ea-9e6e-4521054ed633">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip5)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 579.27 203.00 L 77.149 705.12"/>
+<title>Strecke f</title>
+<desc>Strecke f: Strecke C, A</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip5 -->
+<clipPath id="clip83f99f68-1a2f-4db8-857b-2635bf3ee9a8">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip6)">
+<g stroke-linejoin="round" stroke-width="6.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#4d4dff">
+  <path d="M 328.21 203.00 L 77.149 328.53"/>
+<title>Strecke k_1</title>
+<desc>Strecke k_1: Strecke F, H</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip6 -->
+<clipPath id="clipde71f996-a6de-4f98-89a7-0b7f7df4099f">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip7)">
+<g stroke-linejoin="round" stroke-width="6.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#4d4dff">
+  <path d="M 579.27 454.06 L 453.74 705.12"/>
+<title>Strecke k_2</title>
+<desc>Strecke k_2: Strecke E, G</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip7 -->
+<clipPath id="clipd0d7c620-655a-4bd4-954f-72d75574528e">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip8)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 830.33 203.00 L 830.33 705.12"/>
+<title>Strecke g_1</title>
+<desc>Strecke g_1: Strecke D_1, A_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip8 -->
+<clipPath id="clip9fec8529-c70a-49bc-812e-3de3944abc95">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip9)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 830.33 203.00 L 1332.4 203.00"/>
+<title>Strecke h_1</title>
+<desc>Strecke h_1: Strecke D_1, C_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip9 -->
+<clipPath id="clip987d2b1b-adf1-4873-ab2c-418d455ca1e8">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip10)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 1332.4 203.00 L 1332.4 705.12"/>
+<title>Strecke i_1</title>
+<desc>Strecke i_1: Strecke C_1, B_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip10 -->
+<clipPath id="clipba4908a3-bffe-4b00-9df0-f795ad6fbe19">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip11)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 830.33 705.12 L 1332.4 705.12"/>
+<title>Strecke j_1</title>
+<desc>Strecke j_1: Strecke A_1, B_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip11 -->
+<clipPath id="clip57870f12-8903-44a4-8b89-329229264ab6">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip12)">
+<g stroke-linejoin="round" stroke-width="2.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#000000">
+  <path d="M 830.33 203.00 L 1332.4 705.12"/>
+<title>Strecke k</title>
+<desc>Strecke k: Strecke D_1, B_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip12 -->
+<clipPath id="clipc8b06630-a0f0-4fd2-84b3-791191b7a9a3">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip13)">
+<g stroke-linejoin="round" stroke-width="6.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#4d4dff">
+  <path d="M 1081.4 203.00 L 1332.4 454.06"/>
+<title>Strecke k_3</title>
+<desc>Strecke k_3: Strecke F_1, E_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip13 -->
+<clipPath id="clip02af5835-f899-49f4-87a5-d4dc2c183941">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip14)">
+<g stroke-linejoin="round" stroke-width="6.5000" stroke-linecap="round" fill="none" stroke-opacity=".69804" stroke="#4d4dff">
+  <path d="M 830.33 328.53 L 1206.9 705.12"/>
+<title>Strecke k_4</title>
+<desc>Strecke k_4: Strecke H_1, G_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip14 -->
+<clipPath id="clip327870a9-65e3-400e-8ec0-259901875682">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip15)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 81.149 705.12 C 81.149 707.33 79.358 709.12 77.149 709.12 C 74.940 709.12 73.149 707.33 73.149 705.12 C 73.149 702.91 74.940 701.12 77.149 701.12 C 79.358 701.12 81.149 702.91 81.149 705.12 z"/>
+<title>Punkt A</title>
+<desc>A = (0, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip15 -->
+<clipPath id="clipe2014dcd-4eca-4a2e-b4d9-b0709c76996a">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip16)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 81.149 705.12 C 81.149 707.33 79.358 709.12 77.149 709.12 C 74.940 709.12 73.149 707.33 73.149 705.12 C 73.149 702.91 74.940 701.12 77.149 701.12 C 79.358 701.12 81.149 702.91 81.149 705.12 z"/>
+<title>Punkt A</title>
+<desc>A = (0, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip16 -->
+<clipPath id="clipf1b46608-357e-4456-a220-ec9e53ff30d9">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip17)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 64.000 730.53 Q 64.000 727.48 64.625 725.62 Q 65.250 723.77 66.484 722.76 Q 67.719 721.75 69.594 721.75 Q 70.984 721.75 72.023 722.30 Q 73.062 722.86 73.742 723.91 Q 74.422 724.95 74.812 726.46 Q 75.203 727.97 75.203 730.53 Q 75.203 733.55 74.578 735.41 Q 73.953 737.27 72.719 738.28 Q 71.484 739.30 69.594 739.30 Q 67.109 739.30 65.703 737.52 Q 64.000 735.36 64.000 730.53 z M 66.172 730.53 Q 66.172 734.75 67.156 736.16 Q 68.141 737.56 69.594 737.56 Q 71.047 737.56 72.039 736.16 Q 73.031 734.75 73.031 730.53 Q 73.031 726.28 72.039 724.89 Q 71.047 723.50 69.578 723.50 Q 68.125 723.50 67.250 724.72 Q 66.172 726.30 66.172 730.53 z"/>
+<title>Punkt A</title>
+<desc>A = (0, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip17 -->
+<clipPath id="clipa68bc5d7-ce74-4e00-b26a-984760cbae53">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip18)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 82.149 203.00 C 82.149 205.76 79.910 208.00 77.149 208.00 C 74.387 208.00 72.149 205.76 72.149 203.00 C 72.149 200.24 74.387 198.00 77.149 198.00 C 79.910 198.00 82.149 200.24 82.149 203.00 z"/>
+<title>Punkt D</title>
+<desc>Punkt D: (x(A), y(A) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip18 -->
+<clipPath id="clip16a520ca-50a9-4733-a817-a8d1ba64dd4c">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip19)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 82.149 203.00 C 82.149 205.76 79.910 208.00 77.149 208.00 C 74.387 208.00 72.149 205.76 72.149 203.00 C 72.149 200.24 74.387 198.00 77.149 198.00 C 79.910 198.00 82.149 200.24 82.149 203.00 z"/>
+<title>Punkt D</title>
+<desc>Punkt D: (x(A), y(A) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip19 -->
+<clipPath id="clipa3f71f9b-0d87-4ba3-ba1c-cafeae67526e">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip20)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 89.938 193.00 L 87.828 193.00 L 87.828 179.56 Q 87.078 180.28 85.836 181.01 Q 84.594 181.73 83.609 182.09 L 83.609 180.06 Q 85.391 179.23 86.711 178.05 Q 88.031 176.86 88.578 175.75 L 89.938 175.75 L 89.938 193.00 z"/>
+<title>Punkt D</title>
+<desc>Punkt D: (x(A), y(A) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip20 -->
+<clipPath id="clip8fad50a4-17d1-4899-95b8-a523cb07ab92">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip21)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 584.27 203.00 C 584.27 205.76 582.03 208.00 579.27 208.00 C 576.51 208.00 574.27 205.76 574.27 203.00 C 574.27 200.24 576.51 198.00 579.27 198.00 C 582.03 198.00 584.27 200.24 584.27 203.00 z"/>
+<title>Punkt C</title>
+<desc>Punkt C: (x(A) + 10, y(A) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip21 -->
+<clipPath id="clip4c4360b8-2480-4553-a0c0-9108aaba5214">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip22)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 584.27 203.00 C 584.27 205.76 582.03 208.00 579.27 208.00 C 576.51 208.00 574.27 205.76 574.27 203.00 C 574.27 200.24 576.51 198.00 579.27 198.00 C 582.03 198.00 584.27 200.24 584.27 203.00 z"/>
+<title>Punkt C</title>
+<desc>Punkt C: (x(A) + 10, y(A) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip22 -->
+<clipPath id="clip9bc1bd66-f43d-4abe-824a-20e98ce0d883">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip23)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 589.94 193.00 L 587.83 193.00 L 587.83 179.56 Q 587.08 180.28 585.84 181.01 Q 584.59 181.73 583.61 182.09 L 583.61 180.06 Q 585.39 179.23 586.71 178.05 Q 588.03 176.86 588.58 175.75 L 589.94 175.75 L 589.94 193.00 z M 594.35 193.30 L 599.33 175.53 L 601.02 175.53 L 596.05 193.30 L 594.35 193.30 z M 613.09 190.97 L 613.09 193.00 L 601.75 193.00 Q 601.72 192.23 601.98 191.53 Q 602.42 190.38 603.38 189.25 Q 604.33 188.12 606.14 186.64 Q 608.94 184.34 609.92 183.01 Q 610.91 181.67 610.91 180.47 Q 610.91 179.22 610.01 178.36 Q 609.11 177.50 607.67 177.50 Q 606.16 177.50 605.24 178.41 Q 604.33 179.33 604.31 180.94 L 602.14 180.72 Q 602.36 178.30 603.81 177.02 Q 605.27 175.75 607.72 175.75 Q 610.19 175.75 611.63 177.12 Q 613.08 178.48 613.08 180.52 Q 613.08 181.55 612.66 182.55 Q 612.23 183.55 611.26 184.65 Q 610.28 185.75 608.00 187.67 Q 606.11 189.27 605.57 189.83 Q 605.03 190.39 604.67 190.97 L 613.09 190.97 z"/>
+<title>Punkt C</title>
+<desc>Punkt C: (x(A) + 10, y(A) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip23 -->
+<clipPath id="clip39a301c2-a77b-40bc-80ad-8f3820f09753">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip24)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 584.27 705.12 C 584.27 707.88 582.03 710.12 579.27 710.12 C 576.51 710.12 574.27 707.88 574.27 705.12 C 574.27 702.36 576.51 700.12 579.27 700.12 C 582.03 700.12 584.27 702.36 584.27 705.12 z"/>
+<title>Punkt B</title>
+<desc>Punkt B: (x(A) + 10, y(A))</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip24 -->
+<clipPath id="clipd5b62447-8510-4ede-a9f0-3b9b52164d97">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip25)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 584.27 705.12 C 584.27 707.88 582.03 710.12 579.27 710.12 C 576.51 710.12 574.27 707.88 574.27 705.12 C 574.27 702.36 576.51 700.12 579.27 700.12 C 582.03 700.12 584.27 702.36 584.27 705.12 z"/>
+<title>Punkt B</title>
+<desc>Punkt B: (x(A) + 10, y(A))</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip25 -->
+<clipPath id="clipd1da080d-6ee6-4b7e-b6c5-ea514803df71">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip26)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 592.94 734.00 L 590.83 734.00 L 590.83 720.56 Q 590.08 721.28 588.84 722.01 Q 587.59 722.73 586.61 723.09 L 586.61 721.06 Q 588.39 720.23 589.71 719.05 Q 591.03 717.86 591.58 716.75 L 592.94 716.75 L 592.94 734.00 z"/>
+<title>Punkt B</title>
+<desc>Punkt B: (x(A) + 10, y(A))</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip26 -->
+<clipPath id="clipaf1e924c-3e51-410a-9762-2c11c9c15727">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip27)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 584.27 454.06 C 584.27 456.82 582.03 459.06 579.27 459.06 C 576.51 459.06 574.27 456.82 574.27 454.06 C 574.27 451.30 576.51 449.06 579.27 449.06 C 582.03 449.06 584.27 451.30 584.27 454.06 z"/>
+<title>Punkt E</title>
+<desc>E = (10, 5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip27 -->
+<clipPath id="clipcbdf7f41-67f9-47a6-8360-42517db2e225">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip28)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 584.27 454.06 C 584.27 456.82 582.03 459.06 579.27 459.06 C 576.51 459.06 574.27 456.82 574.27 454.06 C 574.27 451.30 576.51 449.06 579.27 449.06 C 582.03 449.06 584.27 451.30 584.27 454.06 z"/>
+<title>Punkt E</title>
+<desc>E = (10, 5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip28 -->
+<clipPath id="clip5004c7b4-1ee1-49d3-816c-55a54c095716">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip29)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 593.02 456.47 L 595.12 456.19 Q 595.48 457.97 596.36 458.77 Q 597.23 459.56 598.48 459.56 Q 599.97 459.56 600.99 458.53 Q 602.02 457.50 602.02 455.97 Q 602.02 454.52 601.07 453.57 Q 600.12 452.62 598.66 452.62 Q 598.06 452.62 597.17 452.86 L 597.41 451.02 Q 597.61 451.03 597.75 451.03 Q 599.09 451.03 600.17 450.33 Q 601.25 449.62 601.25 448.17 Q 601.25 447.00 600.46 446.24 Q 599.67 445.48 598.44 445.48 Q 597.20 445.48 596.38 446.26 Q 595.56 447.03 595.33 448.58 L 593.22 448.20 Q 593.61 446.08 594.98 444.91 Q 596.34 443.75 598.39 443.75 Q 599.80 443.75 600.98 444.35 Q 602.16 444.95 602.79 446.00 Q 603.42 447.05 603.42 448.22 Q 603.42 449.33 602.82 450.24 Q 602.22 451.16 601.05 451.69 Q 602.58 452.05 603.42 453.16 Q 604.27 454.27 604.27 455.92 Q 604.27 458.17 602.62 459.74 Q 600.98 461.31 598.47 461.31 Q 596.20 461.31 594.71 459.96 Q 593.22 458.61 593.02 456.47 z M 605.35 461.30 L 610.33 443.53 L 612.02 443.53 L 607.05 461.30 L 605.35 461.30 z M 619.78 461.00 L 619.78 456.89 L 612.33 456.89 L 612.33 454.95 L 620.16 443.81 L 621.89 443.81 L 621.89 454.95 L 624.20 454.95 L 624.20 456.89 L 621.89 456.89 L 621.89 461.00 L 619.78 461.00 z M 619.78 454.95 L 619.78 447.20 L 614.39 454.95 L 619.78 454.95 z"/>
+<title>Punkt E</title>
+<desc>E = (10, 5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip29 -->
+<clipPath id="clip51a57689-d271-4fc0-866f-35b45cf482c3">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip30)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 333.21 203.00 C 333.21 205.76 330.97 208.00 328.21 208.00 C 325.45 208.00 323.21 205.76 323.21 203.00 C 323.21 200.24 325.45 198.00 328.21 198.00 C 330.97 198.00 333.21 200.24 333.21 203.00 z"/>
+<title>Punkt F</title>
+<desc>F = (5, 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip30 -->
+<clipPath id="clip92ac2a5b-a383-48d4-9dae-ac5a0156b995">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip31)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 333.21 203.00 C 333.21 205.76 330.97 208.00 328.21 208.00 C 325.45 208.00 323.21 205.76 323.21 203.00 C 323.21 200.24 325.45 198.00 328.21 198.00 C 330.97 198.00 333.21 200.24 333.21 203.00 z"/>
+<title>Punkt F</title>
+<desc>F = (5, 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip31 -->
+<clipPath id="clipd1374e87-6f63-43ed-985d-34e23c3cde7a">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip32)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 316.02 188.47 L 318.12 188.19 Q 318.48 189.97 319.36 190.77 Q 320.23 191.56 321.48 191.56 Q 322.97 191.56 323.99 190.53 Q 325.02 189.50 325.02 187.97 Q 325.02 186.52 324.07 185.57 Q 323.12 184.62 321.66 184.62 Q 321.06 184.62 320.17 184.86 L 320.41 183.02 Q 320.61 183.03 320.75 183.03 Q 322.09 183.03 323.17 182.33 Q 324.25 181.62 324.25 180.17 Q 324.25 179.00 323.46 178.24 Q 322.67 177.48 321.44 177.48 Q 320.20 177.48 319.38 178.26 Q 318.56 179.03 318.33 180.58 L 316.22 180.20 Q 316.61 178.08 317.98 176.91 Q 319.34 175.75 321.39 175.75 Q 322.80 175.75 323.98 176.35 Q 325.16 176.95 325.79 178.00 Q 326.42 179.05 326.42 180.22 Q 326.42 181.33 325.82 182.24 Q 325.22 183.16 324.05 183.69 Q 325.58 184.05 326.42 185.16 Q 327.27 186.27 327.27 187.92 Q 327.27 190.17 325.62 191.74 Q 323.98 193.31 321.47 193.31 Q 319.20 193.31 317.71 191.96 Q 316.22 190.61 316.02 188.47 z M 328.35 193.30 L 333.33 175.53 L 335.02 175.53 L 330.05 193.30 L 328.35 193.30 z M 342.78 193.00 L 342.78 188.89 L 335.33 188.89 L 335.33 186.95 L 343.16 175.81 L 344.89 175.81 L 344.89 186.95 L 347.20 186.95 L 347.20 188.89 L 344.89 188.89 L 344.89 193.00 L 342.78 193.00 z M 342.78 186.95 L 342.78 179.20 L 337.39 186.95 L 342.78 186.95 z"/>
+<title>Punkt F</title>
+<desc>F = (5, 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip32 -->
+<clipPath id="clipeac8284b-b167-48d2-90dc-390db095d11e">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip33)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 458.74 705.12 C 458.74 707.88 456.50 710.12 453.74 710.12 C 450.98 710.12 448.74 707.88 448.74 705.12 C 448.74 702.36 450.98 700.12 453.74 700.12 C 456.50 700.12 458.74 702.36 458.74 705.12 z"/>
+<title>Punkt G</title>
+<desc>G = (7.5, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip33 -->
+<clipPath id="clip48f05d5f-4323-4c1e-94b5-3c8b2fd45cec">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip34)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 458.74 705.12 C 458.74 707.88 456.50 710.12 453.74 710.12 C 450.98 710.12 448.74 707.88 448.74 705.12 C 448.74 702.36 450.98 700.12 453.74 700.12 C 456.50 700.12 458.74 702.36 458.74 705.12 z"/>
+<title>Punkt G</title>
+<desc>G = (7.5, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip34 -->
+<clipPath id="clip33e210d0-5291-43d6-a6ab-884bbc347d87">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip35)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 441.02 734.47 L 443.12 734.19 Q 443.48 735.97 444.36 736.77 Q 445.23 737.56 446.48 737.56 Q 447.97 737.56 448.99 736.53 Q 450.02 735.50 450.02 733.97 Q 450.02 732.52 449.07 731.57 Q 448.12 730.62 446.66 730.62 Q 446.06 730.62 445.17 730.86 L 445.41 729.02 Q 445.61 729.03 445.75 729.03 Q 447.09 729.03 448.17 728.33 Q 449.25 727.62 449.25 726.17 Q 449.25 725.00 448.46 724.24 Q 447.67 723.48 446.44 723.48 Q 445.20 723.48 444.38 724.26 Q 443.56 725.03 443.33 726.58 L 441.22 726.20 Q 441.61 724.08 442.98 722.91 Q 444.34 721.75 446.39 721.75 Q 447.80 721.75 448.98 722.35 Q 450.16 722.95 450.79 724.00 Q 451.42 725.05 451.42 726.22 Q 451.42 727.33 450.82 728.24 Q 450.22 729.16 449.05 729.69 Q 450.58 730.05 451.42 731.16 Q 452.27 732.27 452.27 733.92 Q 452.27 736.17 450.62 737.74 Q 448.98 739.31 446.47 739.31 Q 444.20 739.31 442.71 737.96 Q 441.22 736.61 441.02 734.47 z M 453.35 739.30 L 458.33 721.53 L 460.02 721.53 L 455.05 739.30 L 453.35 739.30 z M 467.78 739.00 L 467.78 734.89 L 460.33 734.89 L 460.33 732.95 L 468.16 721.81 L 469.89 721.81 L 469.89 732.95 L 472.20 732.95 L 472.20 734.89 L 469.89 734.89 L 469.89 739.00 L 467.78 739.00 z M 467.78 732.95 L 467.78 725.20 L 462.39 732.95 L 467.78 732.95 z"/>
+<title>Punkt G</title>
+<desc>G = (7.5, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip35 -->
+<clipPath id="clipc78bd02d-7eb6-4d71-99ae-1efd1927ac0a">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip36)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 82.149 328.53 C 82.149 331.29 79.910 333.53 77.149 333.53 C 74.387 333.53 72.149 331.29 72.149 328.53 C 72.149 325.77 74.387 323.53 77.149 323.53 C 79.910 323.53 82.149 325.77 82.149 328.53 z"/>
+<title>Punkt H</title>
+<desc>H = (0, 7.5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip36 -->
+<clipPath id="clipd1333a6b-8629-4cad-be7f-e4836a6c2577">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip37)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 82.149 328.53 C 82.149 331.29 79.910 333.53 77.149 333.53 C 74.387 333.53 72.149 331.29 72.149 328.53 C 72.149 325.77 74.387 323.53 77.149 323.53 C 79.910 323.53 82.149 325.77 82.149 328.53 z"/>
+<title>Punkt H</title>
+<desc>H = (0, 7.5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip37 -->
+<clipPath id="clipe468e368-a92d-4480-b184-0e403b8dd01d">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip38)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 36.016 333.47 L 38.125 333.19 Q 38.484 334.97 39.359 335.77 Q 40.234 336.56 41.484 336.56 Q 42.969 336.56 43.992 335.53 Q 45.016 334.50 45.016 332.97 Q 45.016 331.52 44.070 330.57 Q 43.125 329.62 41.656 329.62 Q 41.062 329.62 40.172 329.86 L 40.406 328.02 Q 40.609 328.03 40.750 328.03 Q 42.094 328.03 43.172 327.33 Q 44.250 326.62 44.250 325.17 Q 44.250 324.00 43.461 323.24 Q 42.672 322.48 41.438 322.48 Q 40.203 322.48 39.383 323.26 Q 38.562 324.03 38.328 325.58 L 36.219 325.20 Q 36.609 323.08 37.977 321.91 Q 39.344 320.75 41.391 320.75 Q 42.797 320.75 43.977 321.35 Q 45.156 321.95 45.789 323.00 Q 46.422 324.05 46.422 325.22 Q 46.422 326.33 45.820 327.24 Q 45.219 328.16 44.047 328.69 Q 45.578 329.05 46.422 330.16 Q 47.266 331.27 47.266 332.92 Q 47.266 335.17 45.625 336.74 Q 43.984 338.31 41.469 338.31 Q 39.203 338.31 37.711 336.96 Q 36.219 335.61 36.016 333.47 z M 48.348 338.30 L 53.332 320.53 L 55.020 320.53 L 50.051 338.30 L 48.348 338.30 z M 62.781 338.00 L 62.781 333.89 L 55.328 333.89 L 55.328 331.95 L 63.156 320.81 L 64.891 320.81 L 64.891 331.95 L 67.203 331.95 L 67.203 333.89 L 64.891 333.89 L 64.891 338.00 L 62.781 338.00 z M 62.781 331.95 L 62.781 324.20 L 57.391 331.95 L 62.781 331.95 z"/>
+<title>Punkt H</title>
+<desc>H = (0, 7.5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip38 -->
+<clipPath id="clip35802d5c-5769-4198-9404-4056dbd22ec8">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip39)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 82.149 454.06 C 82.149 456.82 79.910 459.06 77.149 459.06 C 74.387 459.06 72.149 456.82 72.149 454.06 C 72.149 451.30 74.387 449.06 77.149 449.06 C 79.910 449.06 82.149 451.30 82.149 454.06 z"/>
+<title>Punkt J</title>
+<desc>Punkt J: Punkt auf g</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip39 -->
+<clipPath id="clip64aad909-e8bc-48f3-aca7-a13251fac4f9">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip40)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 82.149 454.06 C 82.149 456.82 79.910 459.06 77.149 459.06 C 74.387 459.06 72.149 456.82 72.149 454.06 C 72.149 451.30 74.387 449.06 77.149 449.06 C 79.910 449.06 82.149 451.30 82.149 454.06 z"/>
+<title>Punkt J</title>
+<desc>Punkt J: Punkt auf g</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip40 -->
+<clipPath id="clip6ea6bb19-430e-4f74-912b-ded78dd9b104">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip41)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 34.938 461.00 L 32.828 461.00 L 32.828 447.56 Q 32.078 448.28 30.836 449.01 Q 29.594 449.73 28.609 450.09 L 28.609 448.06 Q 30.391 447.23 31.711 446.05 Q 33.031 444.86 33.578 443.75 L 34.938 443.75 L 34.938 461.00 z M 39.348 461.30 L 44.332 443.53 L 46.020 443.53 L 41.051 461.30 L 39.348 461.30 z M 58.094 458.97 L 58.094 461.00 L 46.750 461.00 Q 46.719 460.23 46.984 459.53 Q 47.422 458.38 48.375 457.25 Q 49.328 456.12 51.141 454.64 Q 53.938 452.34 54.922 451.01 Q 55.906 449.67 55.906 448.47 Q 55.906 447.22 55.008 446.36 Q 54.109 445.50 52.672 445.50 Q 51.156 445.50 50.242 446.41 Q 49.328 447.33 49.312 448.94 L 47.141 448.72 Q 47.359 446.30 48.812 445.02 Q 50.266 443.75 52.719 443.75 Q 55.188 443.75 56.633 445.12 Q 58.078 446.48 58.078 448.52 Q 58.078 449.55 57.656 450.55 Q 57.234 451.55 56.258 452.65 Q 55.281 453.75 53.000 455.67 Q 51.109 457.27 50.570 457.83 Q 50.031 458.39 49.672 458.97 L 58.094 458.97 z"/>
+<title>Punkt J</title>
+<desc>Punkt J: Punkt auf g</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip41 -->
+<clipPath id="clipe39d239e-8a04-408b-9ccf-8b962814ed7e">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip42)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 333.21 705.12 C 333.21 707.88 330.97 710.12 328.21 710.12 C 325.45 710.12 323.21 707.88 323.21 705.12 C 323.21 702.36 325.45 700.12 328.21 700.12 C 330.97 700.12 333.21 702.36 333.21 705.12 z"/>
+<title>Punkt K</title>
+<desc>Punkt K: Punkt auf j</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip42 -->
+<clipPath id="clip27b8d9a5-b4d5-4664-bdb5-4ae6816dde62">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip43)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 333.21 705.12 C 333.21 707.88 330.97 710.12 328.21 710.12 C 325.45 710.12 323.21 707.88 323.21 705.12 C 323.21 702.36 325.45 700.12 328.21 700.12 C 330.97 700.12 333.21 702.36 333.21 705.12 z"/>
+<title>Punkt K</title>
+<desc>Punkt K: Punkt auf j</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip43 -->
+<clipPath id="clipf13dee44-16c4-4d4a-8db1-ff63bbb026a9">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip44)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 320.94 740.00 L 318.83 740.00 L 318.83 726.56 Q 318.08 727.28 316.84 728.01 Q 315.59 728.73 314.61 729.09 L 314.61 727.06 Q 316.39 726.23 317.71 725.05 Q 319.03 723.86 319.58 722.75 L 320.94 722.75 L 320.94 740.00 z M 325.35 740.30 L 330.33 722.53 L 332.02 722.53 L 327.05 740.30 L 325.35 740.30 z M 344.09 737.97 L 344.09 740.00 L 332.75 740.00 Q 332.72 739.23 332.98 738.53 Q 333.42 737.38 334.38 736.25 Q 335.33 735.12 337.14 733.64 Q 339.94 731.34 340.92 730.01 Q 341.91 728.67 341.91 727.47 Q 341.91 726.22 341.01 725.36 Q 340.11 724.50 338.67 724.50 Q 337.16 724.50 336.24 725.41 Q 335.33 726.33 335.31 727.94 L 333.14 727.72 Q 333.36 725.30 334.81 724.02 Q 336.27 722.75 338.72 722.75 Q 341.19 722.75 342.63 724.12 Q 344.08 725.48 344.08 727.52 Q 344.08 728.55 343.66 729.55 Q 343.23 730.55 342.26 731.65 Q 341.28 732.75 339.00 734.67 Q 337.11 736.27 336.57 736.83 Q 336.03 737.39 335.67 737.97 L 344.09 737.97 z"/>
+<title>Punkt K</title>
+<desc>Punkt K: Punkt auf j</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip44 -->
+<clipPath id="clipe9d6a851-b478-4736-a800-ef487f1e1029">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip45)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 333.21 454.06 C 333.21 456.82 330.97 459.06 328.21 459.06 C 325.45 459.06 323.21 456.82 323.21 454.06 C 323.21 451.30 325.45 449.06 328.21 449.06 C 330.97 449.06 333.21 451.30 333.21 454.06 z"/>
+<title>Punkt I</title>
+<desc>Punkt I: Punkt auf f</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip45 -->
+<clipPath id="clip1dead436-2bf1-4075-b370-29093904f769">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip46)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 333.21 454.06 C 333.21 456.82 330.97 459.06 328.21 459.06 C 325.45 459.06 323.21 456.82 323.21 454.06 C 323.21 451.30 325.45 449.06 328.21 449.06 C 330.97 449.06 333.21 451.30 333.21 454.06 z"/>
+<title>Punkt I</title>
+<desc>Punkt I: Punkt auf f</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip46 -->
+<clipPath id="clipfd802f79-b842-409a-a17e-41b8ecf07828">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip47)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 300.94 438.00 L 298.83 438.00 L 298.83 424.56 Q 298.08 425.28 296.84 426.01 Q 295.59 426.73 294.61 427.09 L 294.61 425.06 Q 296.39 424.23 297.71 423.05 Q 299.03 421.86 299.58 420.75 L 300.94 420.75 L 300.94 438.00 z M 305.35 438.30 L 310.33 420.53 L 312.02 420.53 L 307.05 438.30 L 305.35 438.30 z M 319.78 438.00 L 319.78 433.89 L 312.33 433.89 L 312.33 431.95 L 320.16 420.81 L 321.89 420.81 L 321.89 431.95 L 324.20 431.95 L 324.20 433.89 L 321.89 433.89 L 321.89 438.00 L 319.78 438.00 z M 319.78 431.95 L 319.78 424.20 L 314.39 431.95 L 319.78 431.95 z"/>
+<title>Punkt I</title>
+<desc>Punkt I: Punkt auf f</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip47 -->
+<clipPath id="clip5ce9234e-871d-4143-812a-2a789c7614a2">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip48)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 835.33 705.12 C 835.33 707.88 833.09 710.12 830.33 710.12 C 827.57 710.12 825.33 707.88 825.33 705.12 C 825.33 702.36 827.57 700.12 830.33 700.12 C 833.09 700.12 835.33 702.36 835.33 705.12 z"/>
+<title>Punkt L</title>
+<desc>Punkt L: Punkt auf xAchse</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip48 -->
+<clipPath id="clip3fd44ccb-262a-46ba-b220-cc030c25cc3b">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip49)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 835.33 705.12 C 835.33 707.88 833.09 710.12 830.33 710.12 C 827.57 710.12 825.33 707.88 825.33 705.12 C 825.33 702.36 827.57 700.12 830.33 700.12 C 833.09 700.12 835.33 702.36 835.33 705.12 z"/>
+<title>Punkt L</title>
+<desc>Punkt L: Punkt auf xAchse</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip49 -->
+<clipPath id="clipb2bf1713-54ed-4091-ac69-c09ca3ce755a">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip50)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 834.33 705.12 C 834.33 707.33 832.54 709.12 830.33 709.12 C 828.12 709.12 826.33 707.33 826.33 705.12 C 826.33 702.91 828.12 701.12 830.33 701.12 C 832.54 701.12 834.33 702.91 834.33 705.12 z"/>
+<title>Punkt A_1</title>
+<desc>A_1 = (15, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip50 -->
+<clipPath id="clip9ab00e09-9e94-45c9-829e-e8e18b29cd84">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip51)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 834.33 705.12 C 834.33 707.33 832.54 709.12 830.33 709.12 C 828.12 709.12 826.33 707.33 826.33 705.12 C 826.33 702.91 828.12 701.12 830.33 701.12 C 832.54 701.12 834.33 702.91 834.33 705.12 z"/>
+<title>Punkt A_1</title>
+<desc>A_1 = (15, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip51 -->
+<clipPath id="clip68f95cce-cca4-4401-a6ca-38f491879ed4">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip52)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 817.00 730.53 Q 817.00 727.48 817.62 725.62 Q 818.25 723.77 819.48 722.76 Q 820.72 721.75 822.59 721.75 Q 823.98 721.75 825.02 722.30 Q 826.06 722.86 826.74 723.91 Q 827.42 724.95 827.81 726.46 Q 828.20 727.97 828.20 730.53 Q 828.20 733.55 827.58 735.41 Q 826.95 737.27 825.72 738.28 Q 824.48 739.30 822.59 739.30 Q 820.11 739.30 818.70 737.52 Q 817.00 735.36 817.00 730.53 z M 819.17 730.53 Q 819.17 734.75 820.16 736.16 Q 821.14 737.56 822.59 737.56 Q 824.05 737.56 825.04 736.16 Q 826.03 734.75 826.03 730.53 Q 826.03 726.28 825.04 724.89 Q 824.05 723.50 822.58 723.50 Q 821.12 723.50 820.25 724.72 Q 819.17 726.30 819.17 730.53 z"/>
+<title>Punkt A_1</title>
+<desc>A_1 = (15, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip52 -->
+<clipPath id="clip284be23c-9dde-482e-88cf-bd0a5a3e7c67">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip53)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 835.33 203.00 C 835.33 205.76 833.09 208.00 830.33 208.00 C 827.57 208.00 825.33 205.76 825.33 203.00 C 825.33 200.24 827.57 198.00 830.33 198.00 C 833.09 198.00 835.33 200.24 835.33 203.00 z"/>
+<title>Punkt D_1</title>
+<desc>Punkt D_1: (x(A_1), y(A_1) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip53 -->
+<clipPath id="clipcbeb2057-0842-48f7-a8d1-9cd3c2540856">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip54)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 835.33 203.00 C 835.33 205.76 833.09 208.00 830.33 208.00 C 827.57 208.00 825.33 205.76 825.33 203.00 C 825.33 200.24 827.57 198.00 830.33 198.00 C 833.09 198.00 835.33 200.24 835.33 203.00 z"/>
+<title>Punkt D_1</title>
+<desc>Punkt D_1: (x(A_1), y(A_1) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip54 -->
+<clipPath id="clip52adcca8-042f-4dc9-83c7-39f7a8451ce3">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip55)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 842.94 193.00 L 840.83 193.00 L 840.83 179.56 Q 840.08 180.28 838.84 181.01 Q 837.59 181.73 836.61 182.09 L 836.61 180.06 Q 838.39 179.23 839.71 178.05 Q 841.03 176.86 841.58 175.75 L 842.94 175.75 L 842.94 193.00 z"/>
+<title>Punkt D_1</title>
+<desc>Punkt D_1: (x(A_1), y(A_1) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip55 -->
+<clipPath id="clip1468e4ea-dd3d-4787-8902-d6f668c8d60a">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip56)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 1337.4 203.00 C 1337.4 205.76 1335.2 208.00 1332.4 208.00 C 1329.7 208.00 1327.4 205.76 1327.4 203.00 C 1327.4 200.24 1329.7 198.00 1332.4 198.00 C 1335.2 198.00 1337.4 200.24 1337.4 203.00 z"/>
+<title>Punkt C_1</title>
+<desc>Punkt C_1: (x(A_1) + 10, y(A_1) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip56 -->
+<clipPath id="clip1e4a6a83-dede-417b-87f8-3acc58421c79">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip57)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 1337.4 203.00 C 1337.4 205.76 1335.2 208.00 1332.4 208.00 C 1329.7 208.00 1327.4 205.76 1327.4 203.00 C 1327.4 200.24 1329.7 198.00 1332.4 198.00 C 1335.2 198.00 1337.4 200.24 1337.4 203.00 z"/>
+<title>Punkt C_1</title>
+<desc>Punkt C_1: (x(A_1) + 10, y(A_1) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip57 -->
+<clipPath id="clip00f14e01-d923-4d00-ac47-bf07269c8b24">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip58)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 1342.9 193.00 L 1340.8 193.00 L 1340.8 179.56 Q 1340.1 180.28 1338.8 181.01 Q 1337.6 181.73 1336.6 182.09 L 1336.6 180.06 Q 1338.4 179.23 1339.7 178.05 Q 1341.0 176.86 1341.6 175.75 L 1342.9 175.75 L 1342.9 193.00 z M 1347.3 193.30 L 1352.3 175.53 L 1354.0 175.53 L 1349.1 193.30 L 1347.3 193.30 z M 1366.1 190.97 L 1366.1 193.00 L 1354.8 193.00 Q 1354.7 192.23 1355.0 191.53 Q 1355.4 190.38 1356.4 189.25 Q 1357.3 188.12 1359.1 186.64 Q 1361.9 184.34 1362.9 183.01 Q 1363.9 181.67 1363.9 180.47 Q 1363.9 179.22 1363.0 178.36 Q 1362.1 177.50 1360.7 177.50 Q 1359.2 177.50 1358.2 178.41 Q 1357.3 179.33 1357.3 180.94 L 1355.1 180.72 Q 1355.4 178.30 1356.8 177.02 Q 1358.3 175.75 1360.7 175.75 Q 1363.2 175.75 1364.6 177.12 Q 1366.1 178.48 1366.1 180.52 Q 1366.1 181.55 1365.7 182.55 Q 1365.2 183.55 1364.3 184.65 Q 1363.3 185.75 1361.0 187.67 Q 1359.1 189.27 1358.6 189.83 Q 1358.0 190.39 1357.7 190.97 L 1366.1 190.97 z"/>
+<title>Punkt C_1</title>
+<desc>Punkt C_1: (x(A_1) + 10, y(A_1) + 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip58 -->
+<clipPath id="clip305fe393-0894-4033-b5a6-ee6c105bf393">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip59)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 1337.4 705.12 C 1337.4 707.88 1335.2 710.12 1332.4 710.12 C 1329.7 710.12 1327.4 707.88 1327.4 705.12 C 1327.4 702.36 1329.7 700.12 1332.4 700.12 C 1335.2 700.12 1337.4 702.36 1337.4 705.12 z"/>
+<title>Punkt B_1</title>
+<desc>Punkt B_1: (x(A_1) + 10, y(A_1))</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip59 -->
+<clipPath id="clip5a6bc73a-c838-485b-a4f0-fa1dce08c51b">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip60)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 1337.4 705.12 C 1337.4 707.88 1335.2 710.12 1332.4 710.12 C 1329.7 710.12 1327.4 707.88 1327.4 705.12 C 1327.4 702.36 1329.7 700.12 1332.4 700.12 C 1335.2 700.12 1337.4 702.36 1337.4 705.12 z"/>
+<title>Punkt B_1</title>
+<desc>Punkt B_1: (x(A_1) + 10, y(A_1))</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip60 -->
+<clipPath id="clip14faf8c8-12b2-419e-bf5d-1339582cf4be">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip61)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 1345.9 734.00 L 1343.8 734.00 L 1343.8 720.56 Q 1343.1 721.28 1341.8 722.01 Q 1340.6 722.73 1339.6 723.09 L 1339.6 721.06 Q 1341.4 720.23 1342.7 719.05 Q 1344.0 717.86 1344.6 716.75 L 1345.9 716.75 L 1345.9 734.00 z"/>
+<title>Punkt B_1</title>
+<desc>Punkt B_1: (x(A_1) + 10, y(A_1))</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip61 -->
+<clipPath id="clipaab770d8-ab8e-44a8-9662-5c4c07400c26">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip62)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 1337.4 454.06 C 1337.4 456.82 1335.2 459.06 1332.4 459.06 C 1329.7 459.06 1327.4 456.82 1327.4 454.06 C 1327.4 451.30 1329.7 449.06 1332.4 449.06 C 1335.2 449.06 1337.4 451.30 1337.4 454.06 z"/>
+<title>Punkt E_1</title>
+<desc>E_1 = (25, 5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip62 -->
+<clipPath id="clip6721054b-4f86-489b-9826-abaec507b752">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip63)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 1337.4 454.06 C 1337.4 456.82 1335.2 459.06 1332.4 459.06 C 1329.7 459.06 1327.4 456.82 1327.4 454.06 C 1327.4 451.30 1329.7 449.06 1332.4 449.06 C 1335.2 449.06 1337.4 451.30 1337.4 454.06 z"/>
+<title>Punkt E_1</title>
+<desc>E_1 = (25, 5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip63 -->
+<clipPath id="clipeeabd5c0-7ab5-4ef7-bfc6-82be82bdd87c">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip64)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 1346.0 456.47 L 1348.1 456.19 Q 1348.5 457.97 1349.4 458.77 Q 1350.2 459.56 1351.5 459.56 Q 1353.0 459.56 1354.0 458.53 Q 1355.0 457.50 1355.0 455.97 Q 1355.0 454.52 1354.1 453.57 Q 1353.1 452.62 1351.7 452.62 Q 1351.1 452.62 1350.2 452.86 L 1350.4 451.02 Q 1350.6 451.03 1350.8 451.03 Q 1352.1 451.03 1353.2 450.33 Q 1354.2 449.62 1354.2 448.17 Q 1354.2 447.00 1353.5 446.24 Q 1352.7 445.48 1351.4 445.48 Q 1350.2 445.48 1349.4 446.26 Q 1348.6 447.03 1348.3 448.58 L 1346.2 448.20 Q 1346.6 446.08 1348.0 444.91 Q 1349.3 443.75 1351.4 443.75 Q 1352.8 443.75 1354.0 444.35 Q 1355.2 444.95 1355.8 446.00 Q 1356.4 447.05 1356.4 448.22 Q 1356.4 449.33 1355.8 450.24 Q 1355.2 451.16 1354.0 451.69 Q 1355.6 452.05 1356.4 453.16 Q 1357.3 454.27 1357.3 455.92 Q 1357.3 458.17 1355.6 459.74 Q 1354.0 461.31 1351.5 461.31 Q 1349.2 461.31 1347.7 459.96 Q 1346.2 458.61 1346.0 456.47 z M 1358.3 461.30 L 1363.3 443.53 L 1365.0 443.53 L 1360.1 461.30 L 1358.3 461.30 z M 1372.8 461.00 L 1372.8 456.89 L 1365.3 456.89 L 1365.3 454.95 L 1373.2 443.81 L 1374.9 443.81 L 1374.9 454.95 L 1377.2 454.95 L 1377.2 456.89 L 1374.9 456.89 L 1374.9 461.00 L 1372.8 461.00 z M 1372.8 454.95 L 1372.8 447.20 L 1367.4 454.95 L 1372.8 454.95 z"/>
+<title>Punkt E_1</title>
+<desc>E_1 = (25, 5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip64 -->
+<clipPath id="clipd5b54948-dac3-44f4-bb3f-e017d3a4599a">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip65)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 1086.4 203.00 C 1086.4 205.76 1084.1 208.00 1081.4 208.00 C 1078.6 208.00 1076.4 205.76 1076.4 203.00 C 1076.4 200.24 1078.6 198.00 1081.4 198.00 C 1084.1 198.00 1086.4 200.24 1086.4 203.00 z"/>
+<title>Punkt F_1</title>
+<desc>F_1 = (20, 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip65 -->
+<clipPath id="clipc3dc6152-f74f-4c4f-802a-487c989008e4">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip66)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 1086.4 203.00 C 1086.4 205.76 1084.1 208.00 1081.4 208.00 C 1078.6 208.00 1076.4 205.76 1076.4 203.00 C 1076.4 200.24 1078.6 198.00 1081.4 198.00 C 1084.1 198.00 1086.4 200.24 1086.4 203.00 z"/>
+<title>Punkt F_1</title>
+<desc>F_1 = (20, 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip66 -->
+<clipPath id="clip93cfca31-549d-4499-bf55-7291af729f54">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip67)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 1069.0 188.47 L 1071.1 188.19 Q 1071.5 189.97 1072.4 190.77 Q 1073.2 191.56 1074.5 191.56 Q 1076.0 191.56 1077.0 190.53 Q 1078.0 189.50 1078.0 187.97 Q 1078.0 186.52 1077.1 185.57 Q 1076.1 184.62 1074.7 184.62 Q 1074.1 184.62 1073.2 184.86 L 1073.4 183.02 Q 1073.6 183.03 1073.8 183.03 Q 1075.1 183.03 1076.2 182.33 Q 1077.2 181.62 1077.2 180.17 Q 1077.2 179.00 1076.5 178.24 Q 1075.7 177.48 1074.4 177.48 Q 1073.2 177.48 1072.4 178.26 Q 1071.6 179.03 1071.3 180.58 L 1069.2 180.20 Q 1069.6 178.08 1071.0 176.91 Q 1072.3 175.75 1074.4 175.75 Q 1075.8 175.75 1077.0 176.35 Q 1078.2 176.95 1078.8 178.00 Q 1079.4 179.05 1079.4 180.22 Q 1079.4 181.33 1078.8 182.24 Q 1078.2 183.16 1077.0 183.69 Q 1078.6 184.05 1079.4 185.16 Q 1080.3 186.27 1080.3 187.92 Q 1080.3 190.17 1078.6 191.74 Q 1077.0 193.31 1074.5 193.31 Q 1072.2 193.31 1070.7 191.96 Q 1069.2 190.61 1069.0 188.47 z M 1081.3 193.30 L 1086.3 175.53 L 1088.0 175.53 L 1083.1 193.30 L 1081.3 193.30 z M 1095.8 193.00 L 1095.8 188.89 L 1088.3 188.89 L 1088.3 186.95 L 1096.2 175.81 L 1097.9 175.81 L 1097.9 186.95 L 1100.2 186.95 L 1100.2 188.89 L 1097.9 188.89 L 1097.9 193.00 L 1095.8 193.00 z M 1095.8 186.95 L 1095.8 179.20 L 1090.4 186.95 L 1095.8 186.95 z"/>
+<title>Punkt F_1</title>
+<desc>F_1 = (20, 10)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip67 -->
+<clipPath id="clip92b058b5-104c-4820-b859-c60bb66094a9">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip68)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 1211.9 705.12 C 1211.9 707.88 1209.7 710.12 1206.9 710.12 C 1204.2 710.12 1201.9 707.88 1201.9 705.12 C 1201.9 702.36 1204.2 700.12 1206.9 700.12 C 1209.7 700.12 1211.9 702.36 1211.9 705.12 z"/>
+<title>Punkt G_1</title>
+<desc>G_1 = (22.5, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip68 -->
+<clipPath id="clip32313f57-2943-4622-a772-fe3f9675f1fa">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip69)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 1211.9 705.12 C 1211.9 707.88 1209.7 710.12 1206.9 710.12 C 1204.2 710.12 1201.9 707.88 1201.9 705.12 C 1201.9 702.36 1204.2 700.12 1206.9 700.12 C 1209.7 700.12 1211.9 702.36 1211.9 705.12 z"/>
+<title>Punkt G_1</title>
+<desc>G_1 = (22.5, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip69 -->
+<clipPath id="clipdf9a62a1-4165-4632-8fef-d6b7bc993ab2">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip70)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 1194.0 734.47 L 1196.1 734.19 Q 1196.5 735.97 1197.4 736.77 Q 1198.2 737.56 1199.5 737.56 Q 1201.0 737.56 1202.0 736.53 Q 1203.0 735.50 1203.0 733.97 Q 1203.0 732.52 1202.1 731.57 Q 1201.1 730.62 1199.7 730.62 Q 1199.1 730.62 1198.2 730.86 L 1198.4 729.02 Q 1198.6 729.03 1198.8 729.03 Q 1200.1 729.03 1201.2 728.33 Q 1202.2 727.62 1202.2 726.17 Q 1202.2 725.00 1201.5 724.24 Q 1200.7 723.48 1199.4 723.48 Q 1198.2 723.48 1197.4 724.26 Q 1196.6 725.03 1196.3 726.58 L 1194.2 726.20 Q 1194.6 724.08 1196.0 722.91 Q 1197.3 721.75 1199.4 721.75 Q 1200.8 721.75 1202.0 722.35 Q 1203.2 722.95 1203.8 724.00 Q 1204.4 725.05 1204.4 726.22 Q 1204.4 727.33 1203.8 728.24 Q 1203.2 729.16 1202.0 729.69 Q 1203.6 730.05 1204.4 731.16 Q 1205.3 732.27 1205.3 733.92 Q 1205.3 736.17 1203.6 737.74 Q 1202.0 739.31 1199.5 739.31 Q 1197.2 739.31 1195.7 737.96 Q 1194.2 736.61 1194.0 734.47 z M 1206.3 739.30 L 1211.3 721.53 L 1213.0 721.53 L 1208.1 739.30 L 1206.3 739.30 z M 1220.8 739.00 L 1220.8 734.89 L 1213.3 734.89 L 1213.3 732.95 L 1221.2 721.81 L 1222.9 721.81 L 1222.9 732.95 L 1225.2 732.95 L 1225.2 734.89 L 1222.9 734.89 L 1222.9 739.00 L 1220.8 739.00 z M 1220.8 732.95 L 1220.8 725.20 L 1215.4 732.95 L 1220.8 732.95 z"/>
+<title>Punkt G_1</title>
+<desc>G_1 = (22.5, 0)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip70 -->
+<clipPath id="clip132033bf-57c0-437e-9102-6e8661027d09">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip71)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 835.33 328.53 C 835.33 331.29 833.09 333.53 830.33 333.53 C 827.57 333.53 825.33 331.29 825.33 328.53 C 825.33 325.77 827.57 323.53 830.33 323.53 C 833.09 323.53 835.33 325.77 835.33 328.53 z"/>
+<title>Punkt H_1</title>
+<desc>H_1 = (15, 7.5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip71 -->
+<clipPath id="clipf027ed76-42da-4de8-bf0c-035b28fb5115">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip72)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 835.33 328.53 C 835.33 331.29 833.09 333.53 830.33 333.53 C 827.57 333.53 825.33 331.29 825.33 328.53 C 825.33 325.77 827.57 323.53 830.33 323.53 C 833.09 323.53 835.33 325.77 835.33 328.53 z"/>
+<title>Punkt H_1</title>
+<desc>H_1 = (15, 7.5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip72 -->
+<clipPath id="clipa1969ef1-0ce1-4289-9820-34fb8b0d4cd9">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip73)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#4d4dff">
+  <path d="M 789.02 333.47 L 791.12 333.19 Q 791.48 334.97 792.36 335.77 Q 793.23 336.56 794.48 336.56 Q 795.97 336.56 796.99 335.53 Q 798.02 334.50 798.02 332.97 Q 798.02 331.52 797.07 330.57 Q 796.12 329.62 794.66 329.62 Q 794.06 329.62 793.17 329.86 L 793.41 328.02 Q 793.61 328.03 793.75 328.03 Q 795.09 328.03 796.17 327.33 Q 797.25 326.62 797.25 325.17 Q 797.25 324.00 796.46 323.24 Q 795.67 322.48 794.44 322.48 Q 793.20 322.48 792.38 323.26 Q 791.56 324.03 791.33 325.58 L 789.22 325.20 Q 789.61 323.08 790.98 321.91 Q 792.34 320.75 794.39 320.75 Q 795.80 320.75 796.98 321.35 Q 798.16 321.95 798.79 323.00 Q 799.42 324.05 799.42 325.22 Q 799.42 326.33 798.82 327.24 Q 798.22 328.16 797.05 328.69 Q 798.58 329.05 799.42 330.16 Q 800.27 331.27 800.27 332.92 Q 800.27 335.17 798.62 336.74 Q 796.98 338.31 794.47 338.31 Q 792.20 338.31 790.71 336.96 Q 789.22 335.61 789.02 333.47 z M 801.35 338.30 L 806.33 320.53 L 808.02 320.53 L 803.05 338.30 L 801.35 338.30 z M 815.78 338.00 L 815.78 333.89 L 808.33 333.89 L 808.33 331.95 L 816.16 320.81 L 817.89 320.81 L 817.89 331.95 L 820.20 331.95 L 820.20 333.89 L 817.89 333.89 L 817.89 338.00 L 815.78 338.00 z M 815.78 331.95 L 815.78 324.20 L 810.39 331.95 L 815.78 331.95 z"/>
+<title>Punkt H_1</title>
+<desc>H_1 = (15, 7.5)</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip73 -->
+<clipPath id="clip1f8fbc43-6c38-4970-baf1-fc8164161c03">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip74)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 835.33 455.91 C 835.33 458.67 833.09 460.91 830.33 460.91 C 827.57 460.91 825.33 458.67 825.33 455.91 C 825.33 453.15 827.57 450.91 830.33 450.91 C 833.09 450.91 835.33 453.15 835.33 455.91 z"/>
+<title>Punkt J_1</title>
+<desc>Punkt J_1: Punkt auf g_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip74 -->
+<clipPath id="clip47f7f090-d204-4a73-a460-acf9b7406aea">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip75)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 835.33 455.91 C 835.33 458.67 833.09 460.91 830.33 460.91 C 827.57 460.91 825.33 458.67 825.33 455.91 C 825.33 453.15 827.57 450.91 830.33 450.91 C 833.09 450.91 835.33 453.15 835.33 455.91 z"/>
+<title>Punkt J_1</title>
+<desc>Punkt J_1: Punkt auf g_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip75 -->
+<clipPath id="clip58211ae5-042d-406b-b599-6d3392e67f7a">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip76)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 787.94 463.00 L 785.83 463.00 L 785.83 449.56 Q 785.08 450.28 783.84 451.01 Q 782.59 451.73 781.61 452.09 L 781.61 450.06 Q 783.39 449.23 784.71 448.05 Q 786.03 446.86 786.58 445.75 L 787.94 445.75 L 787.94 463.00 z M 792.35 463.30 L 797.33 445.53 L 799.02 445.53 L 794.05 463.30 L 792.35 463.30 z M 811.09 460.97 L 811.09 463.00 L 799.75 463.00 Q 799.72 462.23 799.98 461.53 Q 800.42 460.38 801.38 459.25 Q 802.33 458.12 804.14 456.64 Q 806.94 454.34 807.92 453.01 Q 808.91 451.67 808.91 450.47 Q 808.91 449.22 808.01 448.36 Q 807.11 447.50 805.67 447.50 Q 804.16 447.50 803.24 448.41 Q 802.33 449.33 802.31 450.94 L 800.14 450.72 Q 800.36 448.30 801.81 447.02 Q 803.27 445.75 805.72 445.75 Q 808.19 445.75 809.63 447.12 Q 811.08 448.48 811.08 450.52 Q 811.08 451.55 810.66 452.55 Q 810.23 453.55 809.26 454.65 Q 808.28 455.75 806.00 457.67 Q 804.11 459.27 803.57 459.83 Q 803.03 460.39 802.67 460.97 L 811.09 460.97 z"/>
+<title>Punkt J_1</title>
+<desc>Punkt J_1: Punkt auf g_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip76 -->
+<clipPath id="clip65d0c409-a229-4cf6-9ddc-bc100b9d3670">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip77)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 1086.4 705.12 C 1086.4 707.88 1084.1 710.12 1081.4 710.12 C 1078.6 710.12 1076.4 707.88 1076.4 705.12 C 1076.4 702.36 1078.6 700.12 1081.4 700.12 C 1084.1 700.12 1086.4 702.36 1086.4 705.12 z"/>
+<title>Punkt K_1</title>
+<desc>Punkt K_1: Punkt auf j_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip77 -->
+<clipPath id="clipa3c8e815-02e9-4559-91e2-97482587cb32">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip78)">
+<g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-opacity="1.0000" stroke="#000000">
+  <path d="M 1086.4 705.12 C 1086.4 707.88 1084.1 710.12 1081.4 710.12 C 1078.6 710.12 1076.4 707.88 1076.4 705.12 C 1076.4 702.36 1078.6 700.12 1081.4 700.12 C 1084.1 700.12 1086.4 702.36 1086.4 705.12 z"/>
+<title>Punkt K_1</title>
+<desc>Punkt K_1: Punkt auf j_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip78 -->
+<clipPath id="clip4a076d9f-19e1-460f-aa43-cc9ba87c384a">
+  <path d="M 0.0000 0.0000 L 0.0000 834.00 L 1419.0 834.00 L 1419.0 0.0000 z"/>
+</clipPath>
+<g clip-path="url(#clip79)">
+<g fill-opacity="1.0000" fill-rule="nonzero" stroke="none" fill="#7d7dff">
+  <path d="M 1073.9 740.00 L 1071.8 740.00 L 1071.8 726.56 Q 1071.1 727.28 1069.8 728.01 Q 1068.6 728.73 1067.6 729.09 L 1067.6 727.06 Q 1069.4 726.23 1070.7 725.05 Q 1072.0 723.86 1072.6 722.75 L 1073.9 722.75 L 1073.9 740.00 z M 1078.3 740.30 L 1083.3 722.53 L 1085.0 722.53 L 1080.1 740.30 L 1078.3 740.30 z M 1097.1 737.97 L 1097.1 740.00 L 1085.8 740.00 Q 1085.7 739.23 1086.0 738.53 Q 1086.4 737.38 1087.4 736.25 Q 1088.3 735.12 1090.1 733.64 Q 1092.9 731.34 1093.9 730.01 Q 1094.9 728.67 1094.9 727.47 Q 1094.9 726.22 1094.0 725.36 Q 1093.1 724.50 1091.7 724.50 Q 1090.2 724.50 1089.2 725.41 Q 1088.3 726.33 1088.3 727.94 L 1086.1 727.72 Q 1086.4 725.30 1087.8 724.02 Q 1089.3 722.75 1091.7 722.75 Q 1094.2 722.75 1095.6 724.12 Q 1097.1 725.48 1097.1 727.52 Q 1097.1 728.55 1096.7 729.55 Q 1096.2 730.55 1095.3 731.65 Q 1094.3 732.75 1092.0 734.67 Q 1090.1 736.27 1089.6 736.83 Q 1089.0 737.39 1088.7 737.97 L 1097.1 737.97 z"/>
+<title>Punkt K_1</title>
+<desc>Punkt K_1: Punkt auf j_1</desc>
+
+</g> <!-- drawing style -->
+</g> <!-- clip79 -->
+</g><!-- layer0 -->
+</g> <!-- default stroke -->
+</svg> <!-- bounding box -->
