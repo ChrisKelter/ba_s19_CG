@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <libgen.h>
 
 #include "OBJParser.h"
 #define WHITESPACE " \t\n\r"
@@ -327,6 +328,15 @@ int obj_parse_obj_file(obj_growable_scene_data *growable_data, char *filename)
 	char *current_token = NULL;
 	char current_line[OBJ_LINE_SIZE];
 	int line_number = 0;
+    //extract directory
+    int dirPathLength = 0;
+    for(int i = 0; i <= strlen(filename); i++)
+  		if(filename[i] == '/')
+  			dirPathLength = i;
+    char* dirPath = malloc(dirPathLength+2);
+    strncpy(dirPath, filename, dirPathLength);
+    dirPath[dirPathLength] = '/';
+    dirPath[dirPathLength+1] = '\0';
 	// open scene
 	obj_file_stream = fopen( filename, "r");
 	if(obj_file_stream == 0)
@@ -433,8 +443,11 @@ int obj_parse_obj_file(obj_growable_scene_data *growable_data, char *filename)
 		
 		else if( strequal(current_token, "mtllib") ) // mtllib
 		{
-			strncpy(growable_data->material_filename, strtok(NULL, WHITESPACE), OBJ_FILENAME_LENGTH);
-			obj_parse_mtl_file(growable_data->material_filename, &growable_data->material_list);
+			strncpy(growable_data->material_filename, strtok(NULL, WHITESPACE), OBJ_FILENAME_LENGTH + 4);
+            char *fullPath = malloc(strlen(dirPath) + strlen(growable_data->material_filename) + 1);
+            strcpy(fullPath, dirPath);
+            strcat(fullPath, growable_data->material_filename);
+			obj_parse_mtl_file(fullPath, &growable_data->material_list);
 			continue;
 		}
 		

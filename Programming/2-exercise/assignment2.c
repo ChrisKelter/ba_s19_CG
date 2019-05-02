@@ -29,6 +29,8 @@ typedef struct Object {
     float ModelMatrix[16];
     float Translate[16];
     float Scale[16];
+    float meshScale;
+    char* meshFile;
 
     float PositionMatrix[16];
 
@@ -276,7 +278,7 @@ void OnIdle() {
     int delta = time - oldTime;
     oldTime = time;
     time = (int) (time * speedScale);
-    float angle;
+    //float angle;
 
     anim = 1;
     if (!anim) {
@@ -295,7 +297,7 @@ void OnIdle() {
     if (camera_following > -1 && camera_following < nbPlanets) {
 
         float RotationMatrix[16];
-        float tmp[16];
+        //float tmp[16];
         float camPos[16];
         SetIdentityMatrix(camPos);
         SetIdentityMatrix(RotationMatrix);
@@ -551,39 +553,53 @@ void InitializePlanets() {
     //And initialize the values
 
     //sun init
-
-
-    setMeshFromFile("models/teapot.obj", 0.5, &planets[sun], 1, 0.5, 0);
-    SetScaleMatrix(1.5, 1.5, 1.5, planets[sun].Scale);
+    int pl = sun;
+    planets[pl].meshFile = "models/sun/sol.obj";
+    planets[pl].meshScale = 0.00015;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 1, 0.5, 0);
+    SetScaleMatrix(1.5, 1.5, 1.5, planets[pl].Scale);
 
     //earth init
-    SetTranslation(10, 0, 0, planets[earth].Translate);
-    SetScaleMatrix(1, 1, 1, planets[earth].Scale);
-    planets[earth].orbitDuration = 20000;
-    planets[earth].rotationDuration = 2000;
+    pl = earth;
+    planets[pl].meshFile = "models/earth/Earth2K.obj";
+    planets[pl].meshScale = 0.5;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0, 0.5, 1);
+    SetTranslation(10, 0, 0, planets[pl].Translate);
+    SetScaleMatrix(1, 1, 1, planets[pl].Scale);
+    planets[pl].orbitDuration = 20000;
+    planets[pl].rotationDuration = 2000;
 
     //uranus init
-    SetScaleMatrix(.75, .75, .75, planets[uranus].Scale);
-    planets[uranus].orbitDuration = 3000;
-    planets[uranus].rotationDuration = 750;
-    SetTranslation(10, 0, 0, planets[uranus].orbitBaseOffset);
-    planets[uranus].ellipseForm[0] = 30; //a
-    planets[uranus].ellipseForm[1] = 20; //b
+    pl = uranus;
+    planets[pl].meshFile = "models/uranus/13907_Uranus_v2_l3.obj";
+    planets[pl].meshScale = 0.01;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.4, 0.5, 0.5);
+    planets[pl].orbitDuration = 3000;
+    planets[pl].rotationDuration = 750;
+    SetTranslation(10, 0, 0, planets[pl].orbitBaseOffset);
+    planets[pl].ellipseForm[0] = 30; //a
+    planets[pl].ellipseForm[1] = 20; //b
 
     //pluto init
-    SetTranslation(30, 0, 0, planets[pluto].Translate);
-    SetScaleMatrix(.3, .3, .3, planets[pluto].Scale);
-    planets[pluto].orbitDuration = 10000;
-    planets[pluto].rotationDuration = 350;
-    planets[pluto].inclination = 45;
+    pl = pluto;
+    planets[pl].meshFile = "models/pluto/13909_Pluto_v1_l3.obj";
+    planets[pl].meshScale = 0.005;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.2, 0.75, 0.55);
+    SetTranslation(30, 0, 0, planets[pl].Translate);
+    SetScaleMatrix(.3, .3, .3, planets[pl].Scale);
+    planets[pl].orbitDuration = 10000;
+    planets[pl].rotationDuration = 350;
+    planets[pl].inclination = 45;
 
     // moon init
-    createPyramidMesh(&planets[moon]);
-
-    SetTranslation(3, 0, 0, planets[moon].Translate);
-    SetScaleMatrix(.5, .5, .5, planets[moon].Scale);
-    planets[moon].orbitDuration = 3000;
-    planets[moon].rotateAround = earth;
+    pl = moon;
+    planets[pl].meshFile = "models/moon/Moon2K.obj";
+    planets[pl].meshScale = 0.5;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.4, 0.4, 0.4);
+    SetTranslation(3, 0, 0, planets[pl].Translate);
+    SetScaleMatrix(.5, .5, .5, planets[pl].Scale);
+    planets[pl].orbitDuration = 3000;
+    planets[pl].rotateAround = earth;
 }
 
 /**
@@ -795,6 +811,8 @@ void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
 
     if (!success)
         printf("Could not load file. Exiting.\n");
+    else
+        printf("Read \"%s\" successfully.\n", filename);
 
     /*  Copy mesh data from structs into appropriate arrays */
     int vert = data.vertex_count;
