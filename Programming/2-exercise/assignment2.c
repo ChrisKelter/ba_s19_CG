@@ -77,6 +77,8 @@ void OnIdle();
 
 void Display();
 
+void ShowControlsInfo();
+
 void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType);
 
 void CreateShaderProgram();
@@ -170,6 +172,9 @@ int main(int argc, char **argv) {
     /* Setup scene and rendering parameters */
     Initialize();
 
+    /* Provide basic information on movement */
+    ShowControlsInfo();
+
     /* Specify callback functions;enter GLUT event processing loop,
      * handing control over to GLUT */
     glutIdleFunc(OnIdle);
@@ -229,6 +234,36 @@ void Initialize() {
 
     PositionCamera();
 
+}
+
+void ShowControlsInfo()
+{
+    /* Keyboard-Controls are:
+        ^       -> Reset Camera
+        0-4     -> Fix Camera to a planet
+        " "     -> Disable fixed camera
+        w/a/s/d -> Move along X/Y
+        y/x     -> Move along Z         //ugh, pretty unlucky named isn't it?
+        q/e     -> Rotate
+        
+        Mouse-Controls are:
+        LMB     -> Move along X/Y
+        RMB     -> Move along Z
+        MMB     -> Rotate
+     */
+
+    printf(
+        "^       -> Reset Camera\n"
+        "0-4     -> Fix Camera to a planet\n"
+        "' '     -> Disable fixed camera\n"
+        "w/a/s/d -> Move along X/Y\n"
+        "y/x     -> Move along Z\n"         //ugh, pretty unlucky named isn't it?
+        "q/e     -> Rotate\n"
+        "\n"
+        "Mouse-Controls are:\n"
+        "LMB     -> Move along X/Y\n"
+        "RMB     -> Move along Z\n"
+        "MMB     -> Rotate\n");
 }
 
 void PositionCamera() {
@@ -868,12 +903,68 @@ void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
 *
 *******************************************************************/
 
+float originX, originY;
+int updateCamera = 0;
+float walkspeed = 0.5;
+
 void Mouse(int button, int state, int x, int y) {
-    if (state == GLUT_DOWN) {
-        printf("mouse pressed with button %d.\n"
-               "Mouse State is %d \n"
-               "Mouse Position is (%d,%d)\n\n", button, state, x, y);
+    printf("mouse pressed with button %d.\n"
+           "Mouse State is %d \n"
+           "Mouse Position is (%d,%d)\n\n", button, state, x, y);
+
+    //We store the coordinates upon clicking down
+    if (state == GLUT_DOWN)
+    {
+        originX = x;
+        originY = y;
+        updateCamera = 1;
     }
+
+    //and update according to the difference once up occurs
+    if(updateCamera && button == 0 && state == GLUT_UP)
+    {
+
+        //Here we move "towards" and "sideways"
+        float diffX = (originX - x) * walkspeed * 0.25;
+        float diffY = (originY - y) * walkspeed * 0.25;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[0] += diffX;
+        CameraPoseChange[2] += diffY;
+    }
+
+    if(updateCamera && button == 1 && state == GLUT_UP)
+    {
+        //Here we rotate
+        float diffX = (originX - x) * walkspeed * 0.25;
+        float diffY = (originY - y) * walkspeed * 0.25;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[4] += diffX;
+    }
+
+    if(updateCamera && button == 2 && state == GLUT_UP)
+    {
+        //Here we go up and down
+        float diffX = (originX - x) * walkspeed * 0.15;
+        float diffY = (originY - y) * walkspeed * 0.15;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[1] -= diffY;
+    }
+
+    if(updateCamera && state == GLUT_UP)
+    {
+        PositionCamera();
+        updateCamera = 0;
+    }
+
 
     glutPostRedisplay();
 }
@@ -890,8 +981,6 @@ void Mouse(int button, int state, int x, int y) {
 *******************************************************************/
 
 void Keyboard(unsigned char key, int x, int y) {
-    float walkspeed = 0.5;
-
     /* Here we change the rotation axis when a key is pressed */
     printf("Key [%c] was pressed\n at position (%d,%d)\n\n", key, x, y);
 
@@ -911,11 +1000,16 @@ void Keyboard(unsigned char key, int x, int y) {
             break;
 
         case '2':
+            printf("follow moon\n");
+            camera_following = moon;
+            break;
+
+        case '3':
             printf("follow uranus\n");
             camera_following = uranus;
             break;
 
-        case '3':
+        case '4':
             printf("follow pluto\n");
             camera_following = pluto;
             break;
@@ -960,6 +1054,15 @@ void Keyboard(unsigned char key, int x, int y) {
             break;
         case 'e':
             CameraPoseChange[4] += walkspeed * 5;
+            PositionCamera();
+            break;
+
+        case 'y':
+            CameraPoseChange[1] += walkspeed;
+            PositionCamera();
+            break;
+        case 'x':
+            CameraPoseChange[1] -= walkspeed;
             PositionCamera();
             break;
         default:
