@@ -29,6 +29,8 @@ typedef struct Object {
     float ModelMatrix[16];
     float Translate[16];
     float Scale[16];
+    float meshScale;
+    char* meshFile;
 
     float PositionMatrix[16];
 
@@ -74,6 +76,8 @@ void Initialize();
 void OnIdle();
 
 void Display();
+
+void ShowControlsInfo();
 
 void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType);
 
@@ -133,17 +137,25 @@ int oldTime = 0;
 
 /* Globals for Camera Position */
 
+float walkspeed = 0.5; //you can modify this to adjust the movement speed
 float CameraPoseChange[6]; // x y z;  angles x y z
+int camera_following = -1; //indicates whether the camera is following a planet
+float originX, originY; //they are just temporary data for mouse movement
+int updateCamera = 0; //this too
 
 
-int camera_following = -1;
 
 
 
+/******************************************************************
+*
+* OpenGL Functions
+*
+* Functions to work with OpenGL and the main function can
+* be found here
+*
+*******************************************************************/
 
-
-/*----------------------------------------------------------------*/
-/* OpenGL Basic Functions */
 /**
 * Main function to setup GLUT, GLEW, and enter rendering loop
 */
@@ -167,6 +179,9 @@ int main(int argc, char **argv) {
 
     /* Setup scene and rendering parameters */
     Initialize();
+
+    /* Provide basic information on movement */
+    ShowControlsInfo();
 
     /* Specify callback functions;enter GLUT event processing loop,
      * handing control over to GLUT */
@@ -229,41 +244,6 @@ void Initialize() {
 
 }
 
-void PositionCamera() {
-
-    //printMatrix(CameraPoseChange, 6);
-    printf("before:");
-    printMatrix(ViewMatrix, 16);
-
-
-    float rot[16];
-    float tmp[16];
-
-    //Translation
-    SetTranslation(CameraPoseChange[0], CameraPoseChange[1], CameraPoseChange[2], tmp);
-    MultiplyMatrix(ViewMatrix, tmp, ViewMatrix);
-
-    printf("Translation:\n");
-    printMatrix(tmp, 16);
-
-    // Rotations
-    SetRotationX(CameraPoseChange[3], rot);
-    SetRotationY(CameraPoseChange[4], tmp);
-    MultiplyMatrix(rot, tmp, rot);
-    SetRotationZ(CameraPoseChange[5], tmp);
-    MultiplyMatrix(rot, tmp, rot);
-    MultiplyMatrix(ViewMatrix, rot, ViewMatrix);
-
-    printf("after:");
-    printMatrix(ViewMatrix, 16);
-    printf("\n-------\n\n");
-
-    // reset array
-    for (int i = 0; i < 6; ++i) {
-        CameraPoseChange[i] = 0;
-    }
-}
-
 /**
 * Function executed when no other events are processed;
 * set by call to glutIdleFunc()
@@ -276,7 +256,7 @@ void OnIdle() {
     int delta = time - oldTime;
     oldTime = time;
     time = (int) (time * speedScale);
-    float angle;
+    //float angle;
 
     anim = 1;
     if (!anim) {
@@ -295,7 +275,7 @@ void OnIdle() {
     if (camera_following > -1 && camera_following < nbPlanets) {
 
         float RotationMatrix[16];
-        float tmp[16];
+        //float tmp[16];
         float camPos[16];
         SetIdentityMatrix(camPos);
         SetIdentityMatrix(RotationMatrix);
@@ -348,87 +328,6 @@ void OnIdle() {
 
     /* Issue display refresh */
     glutPostRedisplay();
-}
-
-void placePlanet(Object *object, int time) {
-
-    float angle;
-    // Translate to position of other Planet
-    if (object->rotateAround > 0) {
-        MultiplyMatrix(IdentityMatrix, planets[object->rotateAround].PositionMatrix, object->ModelMatrix);
-    } else {
-        SetIdentityMatrix(object->ModelMatrix);
-    }
-
-    // Translate for offcenter Rotation middlepoint
-    // Translate to off
-    MultiplyMatrix(object->ModelMatrix, object->orbitBaseOffset, object->ModelMatrix);
-
-    //printf("after translation for off center orbit:\n");
-    //printMatrix(object->ModelMatrix, 16);
-
-    // 1. Rotation for Orbit
-    // 1.1 Rotation around z for inclined orbit
-    if (object->inclination != 0) {
-        SetRotationZ(object->inclination, object->RotationMatrixAnim);
-        MultiplyMatrix(object->ModelMatrix, object->RotationMatrixAnim, object->ModelMatrix);
-
-        //printf("after rot z for inclined orbit:\n");
-        //printMatrix(object->ModelMatrix, 16);
-    }
-
-
-    // 1.2 Rotation around y axis for orbit
-    if (object->orbitDuration != 0) {
-        angle = CalcRotAngle(time, object->orbitDuration);
-        SetRotationY(angle, object->OrbitMatrixAnim);
-        MultiplyMatrix(object->ModelMatrix, object->OrbitMatrixAnim, object->ModelMatrix);
-
-        // printf("after rot y for orbit:\n");
-        // printMatrix(object->ModelMatrix, 16);
-    }
-
-
-    // 2. Translation for Orbit
-
-    if (object->ellipseForm[0] != 0 && object->ellipseForm[1] != 0) {
-        // printf("elliptical orbit\n");
-        //Translate distance from center depends on time -> elliptic orbit
-        // ellipse formula for distance from center to line
-        float distance = (float)
-                sqrt(1 / (pow(cos(angle * M_PI / 180) / object->ellipseForm[0], 2)
-                          + pow(sin(angle * M_PI / 180) / object->ellipseForm[1], 2)));
-        SetTranslation(distance, 0, 0, object->Translate);
-        MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
-    } else {
-        // printf("normal round orbit\n");
-        // printMatrix(object->Translate, 16);
-        MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
-    }
-
-    //printf("after translation x for for orbit:\n");
-    //printMatrix(object->ModelMatrix, 16);
-
-
-//    MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
-    // 3. Save Position
-    MultiplyMatrix(object->ModelMatrix, IdentityMatrix, object->PositionMatrix);
-
-
-    // 4. Rotation around Self
-    if (object->rotationDuration != 0) {
-        SetRotationY(CalcRotAngle(time, object->rotationDuration), object->RotationMatrixAnim);
-        MultiplyMatrix(object->ModelMatrix, object->RotationMatrixAnim, object->ModelMatrix);
-
-        //printf("after rotation around self:\n");
-        //printMatrix(object->ModelMatrix, 16);
-    }
-
-    // 5. Scale
-    MultiplyMatrix(object->ModelMatrix, object->Scale, object->ModelMatrix);
-
-    //printf("Final Planet Position:\n");
-    //printMatrix(object->ModelMatrix, 16);
 }
 
 /**
@@ -532,9 +431,19 @@ void CreateShaderProgram() {
 }
 
 
-/*----------------------------------------------------------------*/
-/* Custom Functions */
 
+/******************************************************************
+*
+* Custom Functions
+*
+* All custom functions can be found below
+*
+*******************************************************************/
+
+
+/**
+ * This function will initialize all the planets with their initial values
+*/
 void InitializePlanets() {
     //Create them
     for (int i = 0; i < nbPlanets; i++) {
@@ -551,58 +460,226 @@ void InitializePlanets() {
     //And initialize the values
 
     //sun init
-
-
-    setMeshFromFile("models/teapot.obj", 0.5, &planets[sun], 1, 0.5, 0);
-    SetScaleMatrix(1.5, 1.5, 1.5, planets[sun].Scale);
+    int pl = sun;
+    planets[pl].meshFile = "models/sun/sol.obj";
+    planets[pl].meshScale = 0.00015;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 1, 0.5, 0);
+    SetScaleMatrix(1.5, 1.5, 1.5, planets[pl].Scale);
 
     //earth init
-    SetTranslation(10, 0, 0, planets[earth].Translate);
-    SetScaleMatrix(1, 1, 1, planets[earth].Scale);
-    planets[earth].orbitDuration = 20000;
-    planets[earth].rotationDuration = 2000;
+    pl = earth;
+    planets[pl].meshFile = "models/earth/Earth2K.obj";
+    planets[pl].meshScale = 0.5;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0, 0.5, 1);
+    SetTranslation(10, 0, 0, planets[pl].Translate);
+    SetScaleMatrix(1, 1, 1, planets[pl].Scale);
+    planets[pl].orbitDuration = 20000;
+    planets[pl].rotationDuration = 2000;
 
     //uranus init
-    SetScaleMatrix(.75, .75, .75, planets[uranus].Scale);
-    planets[uranus].orbitDuration = 3000;
-    planets[uranus].rotationDuration = 750;
-    SetTranslation(10, 0, 0, planets[uranus].orbitBaseOffset);
-    planets[uranus].ellipseForm[0] = 30; //a
-    planets[uranus].ellipseForm[1] = 20; //b
+    pl = uranus;
+    planets[pl].meshFile = "models/uranus/13907_Uranus_v2_l3.obj";
+    planets[pl].meshScale = 0.01;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.4, 0.5, 0.5);
+    planets[pl].orbitDuration = 3000;
+    planets[pl].rotationDuration = 750;
+    SetTranslation(10, 0, 0, planets[pl].orbitBaseOffset);
+    planets[pl].ellipseForm[0] = 30; //a
+    planets[pl].ellipseForm[1] = 20; //b
 
     //pluto init
-    SetTranslation(30, 0, 0, planets[pluto].Translate);
-    SetScaleMatrix(.3, .3, .3, planets[pluto].Scale);
-    planets[pluto].orbitDuration = 10000;
-    planets[pluto].rotationDuration = 350;
-    planets[pluto].inclination = 45;
+    pl = pluto;
+    planets[pl].meshFile = "models/pluto/13909_Pluto_v1_l3.obj";
+    planets[pl].meshScale = 0.005;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.2, 0.75, 0.55);
+    SetTranslation(30, 0, 0, planets[pl].Translate);
+    SetScaleMatrix(.3, .3, .3, planets[pl].Scale);
+    planets[pl].orbitDuration = 10000;
+    planets[pl].rotationDuration = 350;
+    planets[pl].inclination = 45;
 
     // moon init
-    createPyramidMesh(&planets[moon]);
-
-    SetTranslation(3, 0, 0, planets[moon].Translate);
-    SetScaleMatrix(.5, .5, .5, planets[moon].Scale);
-    planets[moon].orbitDuration = 3000;
-    planets[moon].rotateAround = earth;
+    pl = moon;
+    planets[pl].meshFile = "models/moon/Moon2K.obj";
+    planets[pl].meshScale = 0.5;
+    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.4, 0.4, 0.4);
+    SetTranslation(3, 0, 0, planets[pl].Translate);
+    SetScaleMatrix(.5, .5, .5, planets[pl].Scale);
+    planets[pl].orbitDuration = 3000;
+    planets[pl].rotateAround = earth;
 }
 
 /**
- * Sets the Mesh of an object to one from a file
- * @param filename  relative path and filename from the mesh to load
- * @param scale Factor by which the Mesh gets scaled
- * @param object    The Object where the Mesh will be set
- * @param red   Color of the mesh
- * @param green Color of the mesh
- * @param blue  Color of the mesh
- */
-void setMeshFromFile(char *filename, float scale, Object* object, float red, float green, float blue) {
-    Vector color;
-    color.x = red;
-    color.y = green;
-    color.z = blue;
-    readMeshFile(filename, scale, object, color);
+* Function to show a quick controls guide at the beginning
+*/
+void ShowControlsInfo()
+{
+    /* Keyboard-Controls are:
+        ^       -> Reset Camera
+        0-4     -> Fix Camera to a planet
+        " "     -> Disable fixed camera
+        w/a/s/d -> Move along X/Y
+        y/x     -> Move along Z         //ugh, pretty unlucky named isn't it?
+        q/e     -> Rotate
+        
+        Mouse-Controls are:
+        LMB     -> Move along X/Y
+        RMB     -> Move along Z
+        MMB     -> Rotate
+     */
+
+    printf(
+        "^       -> Reset Camera\n"
+        "0-4     -> Fix Camera to a planet\n"
+        "' '     -> Disable fixed camera\n"
+        "w/a/s/d -> Move along X/Y\n"
+        "y/x     -> Move along Z\n"         //ugh, pretty unlucky named isn't it?
+        "q/e     -> Rotate\n"
+        "\n"
+        "Mouse-Controls are:\n"
+        "LMB     -> Move along X/Y\n"
+        "RMB     -> Move along Z\n"
+        "MMB     -> Rotate\n");
 }
 
+/**
+* Function to update the camera when the Camera Position has changed. Call it after changes!
+*/
+void PositionCamera() {
+
+    //printMatrix(CameraPoseChange, 6);
+    printf("before:");
+    printMatrix(ViewMatrix, 16);
+
+    float rot[16];
+    float tmp[16];
+
+    //Translation
+    SetTranslation(CameraPoseChange[0], CameraPoseChange[1], CameraPoseChange[2], tmp);
+    MultiplyMatrix(ViewMatrix, tmp, ViewMatrix);
+
+    printf("Translation:\n");
+    printMatrix(tmp, 16);
+
+    // Rotations
+    SetRotationX(CameraPoseChange[3], rot);
+    SetRotationY(CameraPoseChange[4], tmp);
+    MultiplyMatrix(rot, tmp, rot);
+    SetRotationZ(CameraPoseChange[5], tmp);
+    MultiplyMatrix(rot, tmp, rot);
+    MultiplyMatrix(ViewMatrix, rot, ViewMatrix);
+
+    printf("after:");
+    printMatrix(ViewMatrix, 16);
+    printf("\n-------\n\n");
+
+    // reset array
+    for (int i = 0; i < 6; ++i) {
+        CameraPoseChange[i] = 0;
+    }
+}
+
+/**
+* Function to place the planets in the space
+*/
+void placePlanet(Object *object, int time) {
+
+    float angle;
+    // Translate to position of other Planet
+    if (object->rotateAround > 0) {
+        MultiplyMatrix(IdentityMatrix, planets[object->rotateAround].PositionMatrix, object->ModelMatrix);
+    } else {
+        SetIdentityMatrix(object->ModelMatrix);
+    }
+
+    // Translate for offcenter Rotation middlepoint
+    // Translate to off
+    MultiplyMatrix(object->ModelMatrix, object->orbitBaseOffset, object->ModelMatrix);
+
+    //printf("after translation for off center orbit:\n");
+    //printMatrix(object->ModelMatrix, 16);
+
+    // 1. Rotation for Orbit
+    // 1.1 Rotation around z for inclined orbit
+    if (object->inclination != 0) {
+        SetRotationZ(object->inclination, object->RotationMatrixAnim);
+        MultiplyMatrix(object->ModelMatrix, object->RotationMatrixAnim, object->ModelMatrix);
+
+        //printf("after rot z for inclined orbit:\n");
+        //printMatrix(object->ModelMatrix, 16);
+    }
+
+
+    // 1.2 Rotation around y axis for orbit
+    if (object->orbitDuration != 0) {
+        angle = CalcRotAngle(time, object->orbitDuration);
+        SetRotationY(angle, object->OrbitMatrixAnim);
+        MultiplyMatrix(object->ModelMatrix, object->OrbitMatrixAnim, object->ModelMatrix);
+
+        // printf("after rot y for orbit:\n");
+        // printMatrix(object->ModelMatrix, 16);
+    }
+
+
+    // 2. Translation for Orbit
+
+    if (object->ellipseForm[0] != 0 && object->ellipseForm[1] != 0) {
+        // printf("elliptical orbit\n");
+        //Translate distance from center depends on time -> elliptic orbit
+        // ellipse formula for distance from center to line
+        float distance = (float)
+                sqrt(1 / (pow(cos(angle * M_PI / 180) / object->ellipseForm[0], 2)
+                          + pow(sin(angle * M_PI / 180) / object->ellipseForm[1], 2)));
+        SetTranslation(distance, 0, 0, object->Translate);
+        MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
+    } else {
+        // printf("normal round orbit\n");
+        // printMatrix(object->Translate, 16);
+        MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
+    }
+
+    //printf("after translation x for for orbit:\n");
+    //printMatrix(object->ModelMatrix, 16);
+
+
+//    MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
+    // 3. Save Position
+    MultiplyMatrix(object->ModelMatrix, IdentityMatrix, object->PositionMatrix);
+
+
+    // 4. Rotation around Self
+    if (object->rotationDuration != 0) {
+        SetRotationY(CalcRotAngle(time, object->rotationDuration), object->RotationMatrixAnim);
+        MultiplyMatrix(object->ModelMatrix, object->RotationMatrixAnim, object->ModelMatrix);
+
+        //printf("after rotation around self:\n");
+        //printMatrix(object->ModelMatrix, 16);
+    }
+
+    // 5. Scale
+    MultiplyMatrix(object->ModelMatrix, object->Scale, object->ModelMatrix);
+
+    //printf("Final Planet Position:\n");
+    //printMatrix(object->ModelMatrix, 16);
+}
+
+
+/**
+ * Prints a matrix of float values with total length len
+ * @param arr Array consisting of float values
+ * @param len total Length of matrix to Print
+ */
+void printMatrix(float *arr, int len) {
+    int sidelen = (int) sqrt(len);
+    printf("[");
+    for (int i = 0; i < len; ++i) {
+        printf("%f, ", arr[i]);
+        if ((i % sidelen) == (sidelen - 1)) {
+            printf("\n");
+        }
+    }
+    printf("]\n");
+}
 
 /**
  * @param time passed time in ms
@@ -661,6 +738,43 @@ void DisplayObjects(Object *objects, int arraySize) {
         glDisableVertexAttribArray(vPosition);
         glDisableVertexAttribArray(vColor);
     }
+}
+
+/**
+ * Updates the global state of the window size
+ * @param width Window width in pixel
+ * @param height Window height in pixel
+ */
+void updateWindowSize(int width, int height) {
+    winWidth = width;
+    winHeight = height;
+}
+
+
+
+/******************************************************************
+*
+* Mesh
+*
+* These functions serve to work with Meshes.
+*
+*******************************************************************/
+
+/**
+ * Sets the Mesh of an object to one from a file
+ * @param filename  relative path and filename from the mesh to load
+ * @param scale Factor by which the Mesh gets scaled
+ * @param object    The Object where the Mesh will be set
+ * @param red   Color of the mesh
+ * @param green Color of the mesh
+ * @param blue  Color of the mesh
+ */
+void setMeshFromFile(char *filename, float scale, Object* object, float red, float green, float blue) {
+    Vector color;
+    color.x = red;
+    color.y = green;
+    color.z = blue;
+    readMeshFile(filename, scale, object, color);
 }
 
 /**
@@ -761,15 +875,7 @@ void createCubeMesh(Object *object) {
     glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
 }
 
-/**
- * Updates the global state of the window size
- * @param width Window width in pixel
- * @param height Window height in pixel
- */
-void updateWindowSize(int width, int height) {
-    winWidth = width;
-    winHeight = height;
-}
+
 
 /******************************************************************
 *
@@ -795,6 +901,8 @@ void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
 
     if (!success)
         printf("Could not load file. Exiting.\n");
+    else
+        printf("Read \"%s\" successfully.\n", filename);
 
     /*  Copy mesh data from structs into appropriate arrays */
     int vert = data.vertex_count;
@@ -840,6 +948,7 @@ void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
 }
 
 
+
 /******************************************************************
 *
 * Mouse
@@ -851,14 +960,67 @@ void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
 *******************************************************************/
 
 void Mouse(int button, int state, int x, int y) {
-    if (state == GLUT_DOWN) {
-        printf("mouse pressed with button %d.\n"
-               "Mouse State is %d \n"
-               "Mouse Position is (%d,%d)\n\n", button, state, x, y);
+    printf("mouse pressed with button %d.\n"
+           "Mouse State is %d \n"
+           "Mouse Position is (%d,%d)\n\n", button, state, x, y);
+
+    //We store the coordinates upon clicking down
+    if (state == GLUT_DOWN)
+    {
+        originX = x;
+        originY = y;
+        updateCamera = 1;
     }
+
+    //and update according to the difference once up occurs
+    if(updateCamera && button == 0 && state == GLUT_UP)
+    {
+
+        //Here we move "towards" and "sideways"
+        float diffX = (originX - x) * walkspeed * 0.25;
+        float diffY = (originY - y) * walkspeed * 0.25;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[0] += diffX;
+        CameraPoseChange[2] += diffY;
+    }
+
+    if(updateCamera && button == 1 && state == GLUT_UP)
+    {
+        //Here we rotate
+        float diffX = (originX - x) * walkspeed * 0.25;
+        float diffY = (originY - y) * walkspeed * 0.25;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[4] += diffX;
+    }
+
+    if(updateCamera && button == 2 && state == GLUT_UP)
+    {
+        //Here we go up and down
+        float diffX = (originX - x) * walkspeed * 0.15;
+        float diffY = (originY - y) * walkspeed * 0.15;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[1] -= diffY;
+    }
+
+    if(updateCamera && state == GLUT_UP)
+    {
+        PositionCamera();
+        updateCamera = 0;
+    }
+
 
     glutPostRedisplay();
 }
+
 
 
 /******************************************************************
@@ -872,8 +1034,6 @@ void Mouse(int button, int state, int x, int y) {
 *******************************************************************/
 
 void Keyboard(unsigned char key, int x, int y) {
-    float walkspeed = 0.5;
-
     /* Here we change the rotation axis when a key is pressed */
     printf("Key [%c] was pressed\n at position (%d,%d)\n\n", key, x, y);
 
@@ -893,11 +1053,16 @@ void Keyboard(unsigned char key, int x, int y) {
             break;
 
         case '2':
+            printf("follow moon\n");
+            camera_following = moon;
+            break;
+
+        case '3':
             printf("follow uranus\n");
             camera_following = uranus;
             break;
 
-        case '3':
+        case '4':
             printf("follow pluto\n");
             camera_following = pluto;
             break;
@@ -944,28 +1109,19 @@ void Keyboard(unsigned char key, int x, int y) {
             CameraPoseChange[4] += walkspeed * 5;
             PositionCamera();
             break;
+
+        case 'y':
+            CameraPoseChange[1] += walkspeed;
+            PositionCamera();
+            break;
+        case 'x':
+            CameraPoseChange[1] -= walkspeed;
+            PositionCamera();
+            break;
         default:
             break;
     }
 
     glutPostRedisplay();
-}
-
-
-/**
- * Prints a matrix of float values with total length len
- * @param arr Array consisting of float values
- * @param len total Length of matrix to Print
- */
-void printMatrix(float *arr, int len) {
-    int sidelen = (int) sqrt(len);
-    printf("[");
-    for (int i = 0; i < len; ++i) {
-        printf("%f, ", arr[i]);
-        if ((i % sidelen) == (sidelen - 1)) {
-            printf("\n");
-        }
-    }
-    printf("]\n");
 }
 
