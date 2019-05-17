@@ -110,6 +110,8 @@ void PositionCamera();
 
 void setMeshFromFile(char *filename, float scale, Object * object , float red, float green, float blue);
 
+void cameraFollow();
+
 /* Window parameters */
 int winWidth = 1000;
 int winHeight = 800;
@@ -270,65 +272,13 @@ void OnIdle() {
             placePlanet(&planets[i], time);
         }
     }
-
-    /* camera positioning*/
-    if (camera_following > -1 && camera_following < nbPlanets) {
-
-        float RotationMatrix[16];
-        //float tmp[16];
-        float camPos[16];
-        SetIdentityMatrix(camPos);
-        SetIdentityMatrix(RotationMatrix);
-
-        // Translate to observed planet
-        MultiplyMatrix(camPos, planets[camera_following].PositionMatrix, camPos);
-
-        /*
-        //2. translate out (x)
-        SetTranslation(12, 0 , 0, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-        //3. Translate up (z)
-        SetTranslation(0, 8 , 0, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-
-
-
-        // down
-        SetRotationZ(25, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-        //4. Rotate 90deg?
-        SetRotationY(180, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-         */
-/*
-
-
-        SetRotationY(270, tmp);
-        MultiplyMatrix(RotationMatrix, tmp, RotationMatrix);
-
-
-        SetTranslation(12, 0, 0, tmp);
-        MultiplyMatrix(tmp, RotationMatrix, camPos);
-        MultiplyMatrix(planets[camera_following].PositionMatrix, camPos, camPos);
-*/
-
-        MultiplyMatrix(camPos, IdentityMatrix, planets[moon].ModelMatrix);
-        MultiplyMatrix(camPos, IdentityMatrix, ViewMatrix);
-
-        printf("Moon: ");
-        printMatrix(planets[moon].ModelMatrix, 16);
-        printf("View: ");
-        printMatrix(ViewMatrix, 16);
-
-
-    }
+    //
+    cameraFollow();
 
     /* Issue display refresh */
     glutPostRedisplay();
 }
+
 
 /**
  * This function is called when the content of the window needs to be drawn/redrawn.
@@ -514,26 +464,12 @@ void InitializePlanets() {
 */
 void ShowControlsInfo()
 {
-    /* Keyboard-Controls are:
-        ^       -> Reset Camera
-        0-4     -> Fix Camera to a planet
-        " "     -> Disable fixed camera
-        w/a/s/d -> Move along X/Y
-        y/x     -> Move along Z         //ugh, pretty unlucky named isn't it?
-        q/e     -> Rotate
-        
-        Mouse-Controls are:
-        LMB     -> Move along X/Y
-        RMB     -> Move along Z
-        MMB     -> Rotate
-     */
-
     printf(
         "^       -> Reset Camera\n"
         "0-4     -> Fix Camera to a planet\n"
         "' '     -> Disable fixed camera\n"
-        "w/a/s/d -> Move along X/Y\n"
-        "y/x     -> Move along Z\n"         //ugh, pretty unlucky named isn't it?
+        "w/a/s/d -> Move forward / left / back / right\n"
+        "y/x     -> Move up / down\n"
         "q/e     -> Rotate\n"
         "\n"
         "Mouse-Controls are:\n"
@@ -1123,5 +1059,48 @@ void Keyboard(unsigned char key, int x, int y) {
     }
 
     glutPostRedisplay();
+}
+
+/**
+ * Function to follow a planet specified by the global variable camera_following
+ * Has a minor bug and therefore currently doesn't work correctly
+ */
+void cameraFollow() {/* camera positioning*/
+    if (camera_following > -1 && camera_following < nbPlanets) {
+
+        float RotationMatrix[16];
+        float tmp[16];
+        float camPos[16];
+        SetIdentityMatrix(camPos);
+        SetIdentityMatrix(RotationMatrix);
+
+        // Translate to observed planet
+        MultiplyMatrix(camPos, planets[camera_following].PositionMatrix, camPos);
+
+        //2. translate out (x)
+        SetTranslation(12, 0, 0, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+
+        //3. Translate up (z)
+        SetTranslation(0, 8, 0, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+
+        // down
+        SetRotationZ(25, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+
+        //4. Rotate towards center - 90deg?
+        float angle = 90;
+        SetRotationY(angle, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+
+        MultiplyMatrix(planets[camera_following].PositionMatrix, camPos, camPos);
+
+        // Multiply calcuated position into the ViewMatrix
+        MultiplyMatrix(camPos, IdentityMatrix, ViewMatrix);
+
+        printf("View: ");
+        printMatrix(ViewMatrix, 16);
+    }
 }
 
