@@ -50,6 +50,9 @@ typedef struct Object {
     float inclination;
 
     int rotateAround;
+
+    //add
+    float lastAngle;
 } Object;
 
 /* Number of objects in the scene */
@@ -275,13 +278,20 @@ void OnIdle() {
     if (camera_following > -1 && camera_following < nbPlanets) {
 
         float RotationMatrix[16];
-        //float tmp[16];
+        float tmp[16];
         float camPos[16];
         SetIdentityMatrix(camPos);
         SetIdentityMatrix(RotationMatrix);
 
         // Translate to observed planet
         MultiplyMatrix(camPos, planets[camera_following].PositionMatrix, camPos);
+
+
+        //translate out x, up z
+        SetTranslation(12, 0, 8, tmp);
+        MultiplyMatrix(camPos, tmp, camPos);
+
+
 
         /*
         //2. translate out (x)
@@ -302,8 +312,7 @@ void OnIdle() {
         //4. Rotate 90deg?
         SetRotationY(180, tmp);
         MultiplyMatrix(camPos, tmp, camPos);
-         */
-/*
+
 
 
         SetRotationY(270, tmp);
@@ -316,6 +325,7 @@ void OnIdle() {
 */
 
         MultiplyMatrix(camPos, IdentityMatrix, planets[moon].ModelMatrix);
+        SetIdentityMatrix(ViewMatrix);
         MultiplyMatrix(camPos, IdentityMatrix, ViewMatrix);
 
         printf("Moon: ");
@@ -474,7 +484,7 @@ void InitializePlanets() {
     SetTranslation(10, 0, 0, planets[pl].Translate);
     SetScaleMatrix(1, 1, 1, planets[pl].Scale);
     planets[pl].orbitDuration = 20000;
-    planets[pl].rotationDuration = 2000;
+    planets[pl].rotationDuration = 0;    //2000
 
     //uranus init
     pl = uranus;

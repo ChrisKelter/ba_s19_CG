@@ -506,8 +506,8 @@ void CreateShaderProgram()
     }
 
     /* Load shader code from file */
-    VertexShaderString = LoadShader("shaders/gouraud.vs");
-    FragmentShaderString = LoadShader("shaders/gouraud.fs");
+    VertexShaderString = LoadShader("shaders/phong.vs");
+    FragmentShaderString = LoadShader("shaders/phong.fs");
 
     /* Separately add vertex and fragment shader to program */
     AddShader(ShaderProgram, VertexShaderString, GL_VERTEX_SHADER);
