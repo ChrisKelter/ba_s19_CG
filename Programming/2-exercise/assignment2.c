@@ -50,6 +50,9 @@ typedef struct Object {
     float inclination;
 
     int rotateAround;
+
+    //add
+    float lastAngle;
 } Object;
 
 /* Number of objects in the scene */
@@ -424,7 +427,7 @@ void InitializePlanets() {
     SetTranslation(10, 0, 0, planets[pl].Translate);
     SetScaleMatrix(1, 1, 1, planets[pl].Scale);
     planets[pl].orbitDuration = 20000;
-    planets[pl].rotationDuration = 2000;
+    planets[pl].rotationDuration = 0;    //2000
 
     //uranus init
     pl = uranus;
@@ -468,6 +471,8 @@ void ShowControlsInfo()
         "^       -> Reset Camera\n"
         "0-4     -> Fix Camera to a planet\n"
         "' '     -> Disable fixed camera\n"
+        "w/a/s/d -> Move along X/Y\n"
+        "y/x     -> Move along Z\n"         //ugh, pretty unlucky named isn't it?
         "w/a/s/d -> Move forward / left / back / right\n"
         "y/x     -> Move up / down\n"
         "q/e     -> Rotate\n"
