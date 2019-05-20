@@ -26,6 +26,7 @@ typedef struct Object {
     GLuint VBO; // Vertex Buffer handle
     GLuint CBO; // Color Buffer Handle
     GLuint IBO; // Index Buffer Handle
+    GLuint NBO; // normal buffer
     float ModelMatrix[16];
     float Translate[16];
     float Scale[16];
@@ -53,6 +54,11 @@ typedef struct Object {
 
     //add
     float lastAngle;
+
+    /* Shading factors */
+    float ambientFactor;
+    float diffuseFactor;
+    float specularFactor;
 } Object;
 
 /* Number of objects in the scene */
@@ -66,10 +72,13 @@ enum planetNames {
 };
 
 
-/* Indices to vertex attributes; in this case positon only */
-enum DataID {
-    vPosition = 0, vColor = 1
-};
+/* Indices to vertex attributes; in this case positon only */ 
+enum DataID {vPosition = 0, vColor = 1, vNormal = 2};
+
+/* Light source position */
+float LightPosition1[] = { 0.0, 0.0, 0.0 };    //10.0, 5.0, 5.0
+/* light color */
+float LightColor1[] = { 1.0, 1.0, 1.0 };
 
 
 /*----------------------------------------------------------------*/
@@ -404,8 +413,8 @@ void CreateShaderProgram() {
     }
 
     /* Load shader code from file */
-    VertexShaderString = LoadShader("shaders/vertexshader.vs");
-    FragmentShaderString = LoadShader("shaders/fragmentshader.fs");
+    VertexShaderString = LoadShader("shaders/phong.vs");
+    FragmentShaderString = LoadShader("shaders/phong.fs");
 
     /* Separately add vertex and fragment shader to program */
     AddShader(ShaderProgram, VertexShaderString, GL_VERTEX_SHADER);
@@ -473,13 +482,21 @@ void InitializePlanets() {
     int pl = sun;
     planets[pl].meshFile = "models/sun/sol.obj";
     planets[pl].meshScale = 0.00015;
+    planets[pl].ambientFactor = 10;
+    planets[pl].diffuseFactor = 0;
+    planets[pl].specularFactor = 0;
     setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 1, 0.5, 0);
     SetScaleMatrix(1.5, 1.5, 1.5, planets[pl].Scale);
 
     //earth init
     pl = earth;
-    planets[pl].meshFile = "models/earth/Earth2K.obj";
-    planets[pl].meshScale = 0.5;
+    //planets[pl].meshFile = "models/earth/Earth2K.obj";
+    //planets[pl].meshScale = 0.5;
+    planets[pl].meshFile = "models/sun/sol.obj";
+    planets[pl].meshScale = 0.00015;
+    planets[pl].ambientFactor = 0.2;
+    planets[pl].diffuseFactor = 0.8;
+    planets[pl].specularFactor = 0.8;
     setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0, 0.5, 1);
     SetTranslation(10, 0, 0, planets[pl].Translate);
     SetScaleMatrix(1, 1, 1, planets[pl].Scale);
@@ -488,8 +505,13 @@ void InitializePlanets() {
 
     //uranus init
     pl = uranus;
-    planets[pl].meshFile = "models/uranus/13907_Uranus_v2_l3.obj";
-    planets[pl].meshScale = 0.01;
+    //planets[pl].meshFile = "models/uranus/13907_Uranus_v2_l3.obj";
+    //planets[pl].meshScale = 0.01;
+    planets[pl].meshFile = "models/sun/sol.obj";
+    planets[pl].meshScale = 0.00015;
+    planets[pl].ambientFactor = 0.2;
+    planets[pl].diffuseFactor = 0.8;
+    planets[pl].specularFactor = 0.8;
     setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.4, 0.5, 0.5);
     planets[pl].orbitDuration = 3000;
     planets[pl].rotationDuration = 750;
@@ -499,8 +521,13 @@ void InitializePlanets() {
 
     //pluto init
     pl = pluto;
-    planets[pl].meshFile = "models/pluto/13909_Pluto_v1_l3.obj";
-    planets[pl].meshScale = 0.005;
+    //planets[pl].meshFile = "models/pluto/13909_Pluto_v1_l3.obj";
+    //planets[pl].meshScale = 0.005;
+    planets[pl].meshFile = "models/sun/sol.obj";
+    planets[pl].meshScale = 0.00015;
+    planets[pl].ambientFactor = 0.2;
+    planets[pl].diffuseFactor = 0.8;
+    planets[pl].specularFactor = 0.8;
     setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.2, 0.75, 0.55);
     SetTranslation(30, 0, 0, planets[pl].Translate);
     SetScaleMatrix(.3, .3, .3, planets[pl].Scale);
@@ -510,8 +537,13 @@ void InitializePlanets() {
 
     // moon init
     pl = moon;
-    planets[pl].meshFile = "models/moon/Moon2K.obj";
-    planets[pl].meshScale = 0.5;
+    //planets[pl].meshFile = "models/moon/Moon2K.obj";
+    //planets[pl].meshScale = 0.5;
+    planets[pl].meshFile = "models/sun/sol.obj";
+    planets[pl].meshScale = 0.00015;
+    planets[pl].ambientFactor = 0.2;
+    planets[pl].diffuseFactor = 0.8;
+    planets[pl].specularFactor = 0.8;
     setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.4, 0.4, 0.4);
     SetTranslation(3, 0, 0, planets[pl].Translate);
     SetScaleMatrix(.5, .5, .5, planets[pl].Scale);
@@ -710,7 +742,12 @@ void DisplayObjects(Object *objects, int arraySize) {
         /* Bind color buffer */
         glEnableVertexAttribArray(vColor);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].CBO);
-        glVertexAttribPointer(vColor, 3, GL_FLOAT, GL_FALSE, 0, 0);
+        glVertexAttribPointer(vColor, 3, GL_FLOAT,GL_FALSE, 0, 0);
+
+        /* Bind normal buffer */
+        glEnableVertexAttribArray(vNormal);
+        glBindBuffer(GL_ARRAY_BUFFER, objects[i].NBO);
+        glVertexAttribPointer(vNormal, 3, GL_FLOAT,GL_FALSE, 0, 0);
 
         /* Bind index buffer */
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, objects[i].IBO);
@@ -720,33 +757,51 @@ void DisplayObjects(Object *objects, int arraySize) {
 
         /* Associate program with uniform shader matrices */
         GLint projectionUniform = glGetUniformLocation(ShaderProgram, "ProjectionMatrix");
-        if (projectionUniform == -1) {
+        if (projectionUniform == -1)
+        {
             fprintf(stderr, "Could not bind uniform ProjectionMatrix\n");
             exit(-1);
         }
         glUniformMatrix4fv(projectionUniform, 1, GL_TRUE, ProjectionMatrix);
 
         GLint ViewUniform = glGetUniformLocation(ShaderProgram, "ViewMatrix");
-        if (ViewUniform == -1) {
+        if (ViewUniform == -1)
+        {
             fprintf(stderr, "Could not bind uniform ViewMatrix\n");
             exit(-1);
         }
         glUniformMatrix4fv(ViewUniform, 1, GL_TRUE, ViewMatrix);
 
         GLint RotationUniform = glGetUniformLocation(ShaderProgram, "ModelMatrix");
-        if (RotationUniform == -1) {
+        if (RotationUniform == -1)
+        {
             fprintf(stderr, "Could not bind uniform ModelMatrix\n");
             exit(-1);
         }
         glUniformMatrix4fv(RotationUniform, 1, GL_TRUE, objects[i].ModelMatrix);
 
+        GLint LightPos1Uniform = glGetUniformLocation(ShaderProgram, "LightPosition1");
+        glUniform3f(LightPos1Uniform, LightPosition1[0], LightPosition1[1], LightPosition1[2]);
+
+        GLint LightCol1Uniform = glGetUniformLocation(ShaderProgram, "LightColor1");
+        glUniform3f(LightCol1Uniform, LightColor1[0], LightColor1[1], LightColor1[2]);
+
+        GLint AmbientFactorUniform = glGetUniformLocation(ShaderProgram, "AmbientFactor");
+        glUniform1f(AmbientFactorUniform, objects[i].ambientFactor);
+
+        GLint DiffuseFactorUniform = glGetUniformLocation(ShaderProgram, "DiffuseFactor");
+        glUniform1f(DiffuseFactorUniform, objects[i].diffuseFactor);
+
+        GLint SpecularFactorUniform = glGetUniformLocation(ShaderProgram, "SpecularFactor");
+        glUniform1f(SpecularFactorUniform, objects[i].specularFactor);
 
         /* Issue draw command, using indexed triangle list */
-        glDrawElements(GL_TRIANGLES, size / sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
+        glDrawElements(GL_TRIANGLES, size/sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
 
         /* Disable attributes */
         glDisableVertexAttribArray(vPosition);
         glDisableVertexAttribArray(vColor);
+        glDisableVertexAttribArray(vNormal);
     }
 }
 
@@ -903,58 +958,110 @@ void createCubeMesh(Object *object) {
 *******************************************************************/
 
 void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
+    int i;
+    
     /* Structure for loading of OBJ data */
     obj_scene_data data;
 
     /* Load first OBJ model */
     int success = parse_obj_scene(&data, filename);
 
-    if (!success)
+    if(!success)
         printf("Could not load file. Exiting.\n");
-    else
-        printf("Read \"%s\" successfully.\n", filename);
 
     /*  Copy mesh data from structs into appropriate arrays */
-    int vert = data.vertex_count;
     int indx = data.face_count;
 
-    GLfloat *vertex_buffer_data = (GLfloat *) calloc(vert * 3, sizeof(GLfloat));
-    GLfloat *color_buffer_data = (GLfloat *) calloc(vert * 3, sizeof(GLfloat));
-    GLushort *index_buffer_data = (GLushort *) calloc(indx * 3, sizeof(GLushort));
+    GLushort* index_buffer_data = (GLushort*) calloc (indx*3, sizeof(GLushort));
+    GLfloat* vertex_buffer_data = (GLfloat*) calloc (indx*9, sizeof(GLfloat));
+    GLfloat* normal_buffer_data = (GLfloat*) calloc (indx*9, sizeof(GLfloat));
+    GLfloat* color_buffer_data = (GLfloat*) calloc (indx*9, sizeof(GLfloat));   
 
-    /* Vertices */
-    for (int i = 0; i < vert; i++) {
-        vertex_buffer_data[i * 3] = (GLfloat) (*data.vertex_list[i]).e[0] * scale;
-        vertex_buffer_data[i * 3 + 1] = (GLfloat) (*data.vertex_list[i]).e[1] * scale;
-        vertex_buffer_data[i * 3 + 2] = (GLfloat) (*data.vertex_list[i]).e[2] * scale;
-    }
+    /* for each triangle... */
+    for(i=0; i<indx; i++)
+    {
+        int offset = i*9;
+        
+        /* indices of 3 Vertices of the triangle */
+        int idVert1 = (GLushort)(*data.face_list[i]).vertex_index[0];      
+        int idVert2  = (GLushort)(*data.face_list[i]).vertex_index[1];
+        int idVert3  = (GLushort)(*data.face_list[i]).vertex_index[2];
+        /* fill VBO for this triangle (x,y,z coords for 3 vertices = 9 values) */
+        vertex_buffer_data[offset] = (GLfloat)(*data.vertex_list[idVert1]).e[0]*scale;
+        vertex_buffer_data[offset+1] = (GLfloat)(*data.vertex_list[idVert1]).e[1]*scale;
+        vertex_buffer_data[offset+2] = (GLfloat)(*data.vertex_list[idVert1]).e[2]*scale;
+        vertex_buffer_data[offset+3] = (GLfloat)(*data.vertex_list[idVert2]).e[0]*scale;
+        vertex_buffer_data[offset+4] = (GLfloat)(*data.vertex_list[idVert2]).e[1]*scale;
+        vertex_buffer_data[offset+5] = (GLfloat)(*data.vertex_list[idVert2]).e[2]*scale;
+        vertex_buffer_data[offset+6] = (GLfloat)(*data.vertex_list[idVert3]).e[0]*scale;
+        vertex_buffer_data[offset+7] = (GLfloat)(*data.vertex_list[idVert3]).e[1]*scale;
+        vertex_buffer_data[offset+8] = (GLfloat)(*data.vertex_list[idVert3]).e[2]*scale;
+        
+        /* Normals */
+        int idNorm1 = (GLushort)(*data.face_list[i]).normal_index[0];      
+        int idNorm2  = (GLushort)(*data.face_list[i]).normal_index[1];
+        int idNorm3  = (GLushort)(*data.face_list[i]).normal_index[2];
+        /* fill NBO for this triangle */
+        if(  (*data.face_list[i]).normal_index[0] != -1 )
+        {
+                normal_buffer_data[offset] = (GLfloat)(*data.vertex_normal_list[idNorm1]).e[0];
+                normal_buffer_data[offset+1] = (GLfloat)(*data.vertex_normal_list[idNorm1]).e[1];
+                normal_buffer_data[offset+2] = (GLfloat)(*data.vertex_normal_list[idNorm1]).e[2];
+                normal_buffer_data[offset+3] = (GLfloat)(*data.vertex_normal_list[idNorm2]).e[0];
+                normal_buffer_data[offset+4] = (GLfloat)(*data.vertex_normal_list[idNorm2]).e[1];
+                normal_buffer_data[offset+5] = (GLfloat)(*data.vertex_normal_list[idNorm2]).e[2];
+                normal_buffer_data[offset+6] = (GLfloat)(*data.vertex_normal_list[idNorm3]).e[0];
+                normal_buffer_data[offset+7] = (GLfloat)(*data.vertex_normal_list[idNorm3]).e[1];
+                normal_buffer_data[offset+8] = (GLfloat)(*data.vertex_normal_list[idNorm3]).e[2];
+        }
+        else
+        {
+                normal_buffer_data[offset] = vertex_buffer_data[offset];
+                normal_buffer_data[offset+1] = vertex_buffer_data[offset+1];
+                normal_buffer_data[offset+2] = vertex_buffer_data[offset+2];
+                
+                normal_buffer_data[offset+3] = vertex_buffer_data[offset+3];
+                normal_buffer_data[offset+4] = vertex_buffer_data[offset+4];
+                normal_buffer_data[offset+5] = vertex_buffer_data[offset+5];
+                
+                normal_buffer_data[offset+6] = vertex_buffer_data[offset+6];
+                normal_buffer_data[offset+7] = vertex_buffer_data[offset+7];
+                normal_buffer_data[offset+8] = vertex_buffer_data[offset+8];
+        }
+                
+        /* fill CBO for this triangle */
+        color_buffer_data[offset] = (GLfloat)(rgb.x);
+        color_buffer_data[offset+1] = (GLfloat)(rgb.y);
+        color_buffer_data[offset+2] = (GLfloat)(rgb.z);
+        color_buffer_data[offset+3] = (GLfloat)(rgb.x);
+        color_buffer_data[offset+4] = (GLfloat)(rgb.y);
+        color_buffer_data[offset+5] = (GLfloat)(rgb.z);
+        color_buffer_data[offset+6] = (GLfloat)(rgb.x);
+        color_buffer_data[offset+7] = (GLfloat)(rgb.y);
+        color_buffer_data[offset+8] = (GLfloat)(rgb.z);
 
-    /* Colors */
-    for (int i = 0; i < vert; i++) {
-        color_buffer_data[i * 3] = (GLfloat) (rgb.x);
-        color_buffer_data[i * 3 + 1] = (GLfloat) (rgb.y);
-        color_buffer_data[i * 3 + 2] = (GLfloat) (rgb.z);
-    }
-
-    /* Indices */
-    for (int i = 0; i < indx; i++) {
-        index_buffer_data[i * 3] = (GLushort) (*data.face_list[i]).vertex_index[0];
-        index_buffer_data[i * 3 + 1] = (GLushort) (*data.face_list[i]).vertex_index[1];
-        index_buffer_data[i * 3 + 2] = (GLushort) (*data.face_list[i]).vertex_index[2];
+        /* Fill indices buffer for this triangles (3 indices) */
+        index_buffer_data[i*3] = i*3;      
+        index_buffer_data[i*3+1] = i*3+1;
+        index_buffer_data[i*3+2] = i*3+2;
     }
 
     /* Create buffer objects and load data into buffers*/
     glGenBuffers(1, &object->VBO);
     glBindBuffer(GL_ARRAY_BUFFER, object->VBO);
-    glBufferData(GL_ARRAY_BUFFER, data.vertex_count * 3 * sizeof(GLfloat), vertex_buffer_data, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, data.vertex_count * 9 * sizeof(GLfloat), vertex_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, &object->NBO);
+    glBindBuffer(GL_ARRAY_BUFFER, object->NBO);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLfloat), normal_buffer_data, GL_STATIC_DRAW);
 
     glGenBuffers(1, &object->IBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object->IBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count * 3 * sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
 
     glGenBuffers(1, &object->CBO);
     glBindBuffer(GL_ARRAY_BUFFER, object->CBO);
-    glBufferData(GL_ARRAY_BUFFER, data.vertex_count * 3 * sizeof(GLfloat), color_buffer_data, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, data.vertex_count * 9 * sizeof(GLfloat), color_buffer_data, GL_STATIC_DRAW);
 }
 
 

@@ -1,8 +1,8 @@
 CC = gcc
 LD = gcc
 
-OBJ = assignment2.o LoadShader.o Matrix.o Vector.o StringExtra.o OBJParser.o List.o
-TARGET = assignment2
+OBJ = assignment3.o LoadShader.o Matrix.o Vector.o StringExtra.o OBJParser.o List.o
+TARGET = assignment3
 
 CFLAGS = -g -Wall 
 LDLIBS = -lm -lglut -lGLEW -lGL
