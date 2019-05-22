@@ -71,6 +71,13 @@ enum planetNames {
     moon = 4,
 };
 
+typedef enum {
+    ambient = 1,
+    diffuse = 2,
+    specular = 3,
+} shadingCoefficients;
+
+#define DELTA 0.2
 
 /* Indices to vertex attributes; in this case positon only */ 
 enum DataID {vPosition = 0, vColor = 1, vNormal = 2};
@@ -112,6 +119,8 @@ void readMeshFile(char *filename, float scale, Object *object, Vector rgb);
 void Mouse(int button, int state, int x, int y);
 
 void Keyboard(unsigned char key, int x, int y);
+
+void updateShadingCoefficient(shadingCoefficients coefficient, float d_value);
 
 // debug helper function
 void printMatrix(float *arr, int len);
@@ -177,7 +186,7 @@ int main(int argc, char **argv) {
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(winWidth, winHeight);
     glutInitWindowPosition(200, 100);
-    glutCreateWindow("CG Proseminar - Assignment 1");
+    glutCreateWindow("CG Proseminar - Assignment 3");
 
     /* callback makes sure the program is aware of its window size*/
     glutReshapeFunc(updateWindowSize);
@@ -1235,6 +1244,27 @@ void Keyboard(unsigned char key, int x, int y) {
             CameraPoseChange[1] -= walkspeed;
             PositionCamera();
             break;
+
+        case 'u':
+            updateShadingCoefficient(ambient, DELTA);
+            break;
+        case 'j':
+            updateShadingCoefficient(ambient, -DELTA);
+            break;
+
+        case 'i':
+            updateShadingCoefficient(diffuse, DELTA);
+            break;
+        case 'k':
+            updateShadingCoefficient(diffuse, -DELTA);
+            break;
+
+        case 'o':
+            updateShadingCoefficient(specular, DELTA);
+            break;
+        case 'l':
+            updateShadingCoefficient(specular, -DELTA);
+            break;
         default:
             break;
     }
@@ -1242,3 +1272,24 @@ void Keyboard(unsigned char key, int x, int y) {
     glutPostRedisplay();
 }
 
+void updateShadingCoefficient(shadingCoefficients coefficient, float d_value)
+{
+    for(int i = 0; i < nbPlanets; i++)
+    {
+        if(i != sun)
+        {
+            switch (coefficient)
+            {
+                case ambient:
+                    planets[i].ambientFactor += d_value;
+                    break;
+                case diffuse:
+                    planets[i].diffuseFactor += d_value;
+                    break;
+                case specular:
+                    planets[i].specularFactor += d_value;
+                    break;
+            }
+        }
+    }
+}
