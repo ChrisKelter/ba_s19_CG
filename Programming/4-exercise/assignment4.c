@@ -62,6 +62,8 @@ typedef struct Object {
     float diffuseFactor;
     float specularFactor;
 
+    /* */
+    char* TextureFile;
     /* Texture ID */
     GLuint TextureID;
 } Object;
@@ -119,7 +121,7 @@ void createQuadMesh(Object *object);
 
 void updateWindowSize(int width, int height);
 
-void SetupTexture(GLuint *TextureID, char* filename);
+void SetupTexture(Object *object);
 
 float CalcRotAngle(int time, float duration);
 
@@ -127,7 +129,7 @@ void InitializePlanets();
 
 void DisplayObjects(Object *objects, int arraySize);
 
-void readMeshFile(char *filename, float scale, Object *object, Vector rgb);
+void readMeshFile(Object *object, Vector rgb);
 
 void Mouse(int button, int state, int x, int y);
 
@@ -142,7 +144,9 @@ void placePlanet(Object *object, int time);
 
 void PositionCamera();
 
-void setMeshFromFile(char *filename, float scale, Object * object , float red, float green, float blue);
+void setMeshFromFile(Object * object , float red, float green, float blue);
+
+Vector getColor(float red, float green, float blue);
 
 /* Window parameters */
 int winWidth = 1000;
@@ -196,6 +200,7 @@ int updateCamera = 0; //this too
 int main(int argc, char **argv) {
     /* Initialize GLUT; set double buffered window and RGBA color model */
     glutInit(&argc, argv);
+    glutInitContextProfile( GLUT_COMPATIBILITY_PROFILE );
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(winWidth, winHeight);
     glutInitWindowPosition(200, 100);
@@ -321,39 +326,6 @@ void OnIdle() {
         //translate out x, up z
         SetTranslation(12, 0, 8, tmp);
         MultiplyMatrix(camPos, tmp, camPos);
-
-
-
-        /*
-        //2. translate out (x)
-        SetTranslation(12, 0 , 0, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-        //3. Translate up (z)
-        SetTranslation(0, 8 , 0, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-
-
-
-        // down
-        SetRotationZ(25, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-        //4. Rotate 90deg?
-        SetRotationY(180, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-
-
-        SetRotationY(270, tmp);
-        MultiplyMatrix(RotationMatrix, tmp, RotationMatrix);
-
-
-        SetTranslation(12, 0, 0, tmp);
-        MultiplyMatrix(tmp, RotationMatrix, camPos);
-        MultiplyMatrix(planets[camera_following].PositionMatrix, camPos, camPos);
-*/
 
         MultiplyMatrix(camPos, IdentityMatrix, planets[moon].ModelMatrix);
         SetIdentityMatrix(ViewMatrix);
@@ -503,41 +475,44 @@ void InitializePlanets() {
     //sun init
     int pl = sun;
     planets[pl].meshFile = "models/uvsphere.obj";
-    planets[pl].meshScale = 2;
+    planets[pl].TextureFile = "data/sun_tex.bmp";
+    planets[pl].meshScale = 2.0f;
     planets[pl].ambientFactor = 1;
     planets[pl].diffuseFactor = 0;
     planets[pl].specularFactor = 0;
-    SetupTexture(&planets[pl].TextureID, "data/sun_tex.bmp");
-    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 1, 0.5, 0);
-    SetScaleMatrix(1.5, 1.5, 1.5, planets[pl].Scale);
+    SetupTexture(&planets[pl]);
+    readMeshFile(&planets[pl], getColor(1, 0.5, 0));
+    //SetScaleMatrix(1.5, 1.5, 1.5, planets[pl].Scale);
 
     //earth init
     pl = earth;
     //planets[pl].meshFile = "models/earth/Earth2K.obj";
     //planets[pl].meshScale = 0.5;
     planets[pl].meshFile = "models/uvsphere.obj";
+    planets[pl].TextureFile = "data/panda.bmp";
     planets[pl].meshScale = 1;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupTexture(&planets[pl].TextureID, "data/panda.bmp");
-    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0, 0.5, 1);
+    SetupTexture(&planets[pl]);
+    readMeshFile(&planets[pl], getColor(0, 0.5, 1));
     SetTranslation(10, 0, 0, planets[pl].Translate);
     SetScaleMatrix(1, 1, 1, planets[pl].Scale);
     planets[pl].orbitDuration = 20000;
-    planets[pl].rotationDuration = 0;    //2000
+    planets[pl].rotationDuration = 2000;
 
     //uranus init
     pl = uranus;
     //planets[pl].meshFile = "models/uranus/13907_Uranus_v2_l3.obj";
     //planets[pl].meshScale = 0.01;
     planets[pl].meshFile = "models/uvsphere.obj";
+    planets[pl].TextureFile = "data/sun_tex.bmp";
     planets[pl].meshScale = 0.00015;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupTexture(&planets[pl].TextureID, "data/sun_tex.bmp");
-    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.4, 0.5, 0.5);
+    SetupTexture(&planets[pl]);
+    readMeshFile(&planets[pl], getColor(0.4, 0.5, 0.5));
     planets[pl].orbitDuration = 3000;
     planets[pl].rotationDuration = 750;
     SetTranslation(10, 0, 0, planets[pl].orbitBaseOffset);
@@ -549,12 +524,13 @@ void InitializePlanets() {
     //planets[pl].meshFile = "models/pluto/13909_Pluto_v1_l3.obj";
     //planets[pl].meshScale = 0.005;
     planets[pl].meshFile = "models/uvsphere.obj";
+    planets[pl].TextureFile = "data/sun_tex.bmp";
     planets[pl].meshScale = 0.00015;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupTexture(&planets[pl].TextureID, "data/sun_tex.bmp");
-    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.2, 0.75, 0.55);
+    SetupTexture(&planets[pl]);
+    readMeshFile(&planets[pl], getColor(0.2, 0.75, 0.55));
     SetTranslation(30, 0, 0, planets[pl].Translate);
     SetScaleMatrix(.3, .3, .3, planets[pl].Scale);
     planets[pl].orbitDuration = 10000;
@@ -566,12 +542,13 @@ void InitializePlanets() {
     //planets[pl].meshFile = "models/moon/Moon2K.obj";
     //planets[pl].meshScale = 0.5;
     planets[pl].meshFile = "models/uvsphere.obj";
+    planets[pl].TextureFile = "data/sun_tex.bmp";
     planets[pl].meshScale = 0.5;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupTexture(&planets[pl].TextureID, "data/sun_tex.bmp");
-    setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 0.4, 0.4, 0.4);
+    SetupTexture(&planets[pl]);
+    readMeshFile(&planets[pl], getColor(0.4, 0.4, 0.4));
     SetTranslation(3, 0, 0, planets[pl].Translate);
     SetScaleMatrix(.5, .5, .5, planets[pl].Scale);
     planets[pl].orbitDuration = 3000;
@@ -877,12 +854,12 @@ void updateWindowSize(int width, int height) {
 *        filename = path to bitmap file to read
 *******************************************************************/
 
-void SetupTexture(GLuint *TextureID, char* filename)
+void SetupTexture(Object *object)
 {
     /* Allocate texture container */
     Texture = malloc(sizeof(TextureDataPtr));
 
-    int success = LoadTexture(filename, Texture);
+    int success = LoadTexture(object->TextureFile, Texture);
     if (!success)
     {
         printf("Error loading texture. Exiting.\n");
@@ -890,10 +867,10 @@ void SetupTexture(GLuint *TextureID, char* filename)
     }
 
     /* Create texture name and store in handle */
-    glGenTextures(1, TextureID);
+    glGenTextures(1, &object->TextureID);
 
     /* Bind texture */
-    glBindTexture(GL_TEXTURE_2D, *TextureID);
+    glBindTexture(GL_TEXTURE_2D, object->TextureID);
 
     /* Load texture image into memory */
     glTexImage2D(GL_TEXTURE_2D,     /* Target texture */
@@ -940,12 +917,21 @@ void SetupTexture(GLuint *TextureID, char* filename)
  * @param green Color of the mesh
  * @param blue  Color of the mesh
  */
-void setMeshFromFile(char *filename, float scale, Object* object, float red, float green, float blue) {
+void setMeshFromFile(Object* object, float red, float green, float blue) {
     Vector color;
     color.x = red;
     color.y = green;
     color.z = blue;
-    readMeshFile(filename, scale, object, color);
+    readMeshFile(object, color);
+}
+
+Vector getColor(float red, float green, float blue)
+{
+    Vector color;
+    color.x = red;
+    color.y = green;
+    color.z = blue;
+    return color;
 }
 
 /**
@@ -1137,14 +1123,14 @@ void createQuadMesh(Object *object)
 *         rgb = 3D vector containing the color of the object (r=x, g=y, b=z)
 *******************************************************************/
 
-void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
+void readMeshFile(Object *object, Vector rgb) {
     int i, j;
 
     /* Structure for loading of OBJ data */
     obj_scene_data data;
 
     /* Load first OBJ model */
-    int success = parse_obj_scene(&data, filename);
+    int success = parse_obj_scene(&data, object->meshFile);
 
     if(!success)
         printf("Could not load file. Exiting.\n");
@@ -1169,9 +1155,9 @@ void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
         {
             /* Index of current vertex */
             int idVert = (GLushort)(*data.face_list[i]).vertex_index[j];
-            vertex_buffer_data[offset3D + j*3 ] = (GLfloat)(*data.vertex_list[idVert]).e[0]*scale;
-            vertex_buffer_data[offset3D + j*3 + 1] = (GLfloat)(*data.vertex_list[idVert]).e[1]*scale;
-            vertex_buffer_data[offset3D + j*3 + 2] = (GLfloat)(*data.vertex_list[idVert]).e[2]*scale;
+            vertex_buffer_data[offset3D + j*3 ] = (GLfloat)(*data.vertex_list[idVert]).e[0]*object->meshScale;
+            vertex_buffer_data[offset3D + j*3 + 1] = (GLfloat)(*data.vertex_list[idVert]).e[1]*object->meshScale;
+            vertex_buffer_data[offset3D + j*3 + 2] = (GLfloat)(*data.vertex_list[idVert]).e[2]*object->meshScale;
         }
 
         /* fill Normal buffer for this triangle */
