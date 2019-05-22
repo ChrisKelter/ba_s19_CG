@@ -245,7 +245,7 @@ void Initialize() {
     glDepthFunc(GL_LESS);
 
     // Only show Mesh
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     /* Setup shaders and shader program */
     CreateShaderProgram();
@@ -502,9 +502,9 @@ void InitializePlanets() {
 
     //sun init
     int pl = sun;
-    planets[pl].meshFile = "models/sun/sol.obj";
-    planets[pl].meshScale = 0.00015;
-    planets[pl].ambientFactor = 10;
+    planets[pl].meshFile = "models/uvsphere.obj";
+    planets[pl].meshScale = 2;
+    planets[pl].ambientFactor = 1;
     planets[pl].diffuseFactor = 0;
     planets[pl].specularFactor = 0;
     SetupTexture(&planets[pl].TextureID, "data/sun_tex.bmp");
@@ -515,8 +515,8 @@ void InitializePlanets() {
     pl = earth;
     //planets[pl].meshFile = "models/earth/Earth2K.obj";
     //planets[pl].meshScale = 0.5;
-    planets[pl].meshFile = "models/sun/sol.obj";
-    planets[pl].meshScale = 0.00015;
+    planets[pl].meshFile = "models/uvsphere.obj";
+    planets[pl].meshScale = 1;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -531,7 +531,7 @@ void InitializePlanets() {
     pl = uranus;
     //planets[pl].meshFile = "models/uranus/13907_Uranus_v2_l3.obj";
     //planets[pl].meshScale = 0.01;
-    planets[pl].meshFile = "models/sun/sol.obj";
+    planets[pl].meshFile = "models/uvsphere.obj";
     planets[pl].meshScale = 0.00015;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
@@ -548,7 +548,7 @@ void InitializePlanets() {
     pl = pluto;
     //planets[pl].meshFile = "models/pluto/13909_Pluto_v1_l3.obj";
     //planets[pl].meshScale = 0.005;
-    planets[pl].meshFile = "models/sun/sol.obj";
+    planets[pl].meshFile = "models/uvsphere.obj";
     planets[pl].meshScale = 0.00015;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
@@ -565,8 +565,8 @@ void InitializePlanets() {
     pl = moon;
     //planets[pl].meshFile = "models/moon/Moon2K.obj";
     //planets[pl].meshScale = 0.5;
-    planets[pl].meshFile = "models/sun/sol.obj";
-    planets[pl].meshScale = 0.00015;
+    planets[pl].meshFile = "models/uvsphere.obj";
+    planets[pl].meshScale = 0.5;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
