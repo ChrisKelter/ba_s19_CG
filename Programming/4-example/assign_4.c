@@ -314,7 +314,6 @@ void readMeshFile(char* filename, float scale, GLuint* VBO, GLuint* CBO, GLuint*
 * attribute name in shader, provide data for uniform variables
 *
 *******************************************************************/
-
 void Display()
 {
     int i;
