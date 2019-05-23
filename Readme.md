@@ -17,5 +17,5 @@
     - [Task](./Programming/2-exercise/Exercise2.pdf)
     - [Solution](./Programming/2-exercise/)
 - Exercise 3
-    - [Task](./Programming/2-exercise/Exercise3.pdf)
+    - [Task](./Programming/3-exercise/Exercise3.pdf)
     - [Solution](./Programming/3-exercise/)
