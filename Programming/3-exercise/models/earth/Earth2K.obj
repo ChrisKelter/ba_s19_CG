@@ -1,6 +1,5 @@
 # Blender v2.79 (sub 0) OBJ File: 'Earth 2K.blend'
 # www.blender.org
-mtllib Earth2K.mtl
 o Earth_Cube.002
 v -0.172738 3.165391 0.157983
 v -0.238083 3.128375 -0.480715

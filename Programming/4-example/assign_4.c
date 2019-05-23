@@ -314,6 +314,7 @@ void readMeshFile(char* filename, float scale, GLuint* VBO, GLuint* CBO, GLuint*
 * attribute name in shader, provide data for uniform variables
 *
 *******************************************************************/
+
 void Display()
 {
     int i;
@@ -728,7 +729,7 @@ void Initialize()
 
     /* Enable depth testing */
     glEnable(GL_DEPTH_TEST);
-    glDepthFunc(GL_LESS);    
+    glDepthFunc(GL_LESS);
 
     /* Setup shaders and shader program */
     CreateShaderProgram();  
