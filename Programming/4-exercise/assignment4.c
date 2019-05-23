@@ -477,13 +477,13 @@ void InitializePlanets() {
 
     //sun init
     int pl = sun;
-    planets[pl].meshFile = "models/uvsphere.obj";
-    planets[pl].TextureFile = "data/sun_tex.bmp";
-    planets[pl].meshScale = 2.0f;
+    planets[pl].meshFile = "models/boo.obj";
+    planets[pl].TextureFile = "data/boo.bmp";
+    planets[pl].meshScale = .5f;
     planets[pl].ambientFactor = 2;
     planets[pl].diffuseFactor = 0;
     planets[pl].specularFactor = 0;
-    SetupMeshFile(&planets[pl], getColor(1, 0.5, 0));
+    SetupMeshFile(&planets[pl], getColor(.5, .5, .5));
     SetupTextureFile(&planets[pl]);
 
     //earth init
@@ -503,9 +503,9 @@ void InitializePlanets() {
 
     //uranus init
     pl = uranus;
-    planets[pl].meshFile = "models/uvsphere.obj";
-    planets[pl].TextureFile = "data/sun_tex.bmp";
-    planets[pl].meshScale = 1;
+    planets[pl].meshFile = "models/bowserjr.obj";
+    planets[pl].TextureFile = "data/bowserjr.bmp";
+    planets[pl].meshScale = .05;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -519,9 +519,9 @@ void InitializePlanets() {
 
     //pluto init
     pl = pluto;
-    planets[pl].meshFile = "models/uvsphere.obj";
-    planets[pl].TextureFile = "data/sun_tex.bmp";
-    planets[pl].meshScale = 1;
+    planets[pl].meshFile = "models/benny.obj";
+    planets[pl].TextureFile = "data/benny.bmp";
+    planets[pl].meshScale = 30;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -535,9 +535,9 @@ void InitializePlanets() {
 
     // moon init
     pl = moon;
-    planets[pl].meshFile = "models/uvsphere.obj";
-    planets[pl].TextureFile = "data/sun_tex.bmp";
-    planets[pl].meshScale = 100;
+    planets[pl].meshFile = "models/earth.obj";
+    planets[pl].TextureFile = "data/earth_tex.bmp";
+    planets[pl].meshScale = 0.05;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -588,8 +588,8 @@ void ShowControlsInfo()
 void PositionCamera() {
 
     //printMatrix(CameraPoseChange, 6);
-    printf("before:");
-    printMatrix(ViewMatrix, 16);
+    //printf("before:");
+    //printMatrix(ViewMatrix, 16);
 
     float rot[16];
     float tmp[16];
@@ -598,8 +598,8 @@ void PositionCamera() {
     SetTranslation(CameraPoseChange[0], CameraPoseChange[1], CameraPoseChange[2], tmp);
     MultiplyMatrix(ViewMatrix, tmp, ViewMatrix);
 
-    printf("Translation:\n");
-    printMatrix(tmp, 16);
+    //printf("Translation:\n");
+    //printMatrix(tmp, 16);
 
     // Rotations
     SetRotationX(CameraPoseChange[3], rot);
@@ -609,9 +609,9 @@ void PositionCamera() {
     MultiplyMatrix(rot, tmp, rot);
     MultiplyMatrix(ViewMatrix, rot, ViewMatrix);
 
-    printf("after:");
-    printMatrix(ViewMatrix, 16);
-    printf("\n-------\n\n");
+    //printf("after:");
+    //printMatrix(ViewMatrix, 16);
+    //printf("\n-------\n\n");
 
     // reset array
     for (int i = 0; i < 6; ++i) {
