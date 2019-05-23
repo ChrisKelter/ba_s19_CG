@@ -1,0 +1,24 @@
+#version 330
+
+in vec3 normal, halfVector1;
+in vec3 vColor, lightVector1, lColor1;
+in float aFactor, sFactor, dFactor;
+
+out vec4 FragColor;
+
+void main()
+{
+    // Ambient term 
+    vec3 ambientPart = vec3(vColor * aFactor);
+
+    // Diffuse term
+    vec3 diffusePart = clamp(dot(normal, lightVector1), 0.0, 1.0)*lColor1;
+    diffusePart *= vec3(dFactor);
+
+    // Specular term
+    vec3 specularPart = pow(clamp(dot(normal, halfVector1),0.0,1.0),5.0 )*lColor1;
+    specularPart *= vec3(sFactor);
+
+    // final color is the sum of 3 terms
+    FragColor = vec4(vColor*diffusePart + specularPart + ambientPart, 1.0);
+}
