@@ -62,7 +62,6 @@ typedef struct Object {
 } Object;
 
 /* Number of objects in the scene */
-
 enum planetNames {
     sun = 0,
     earth = 1,
@@ -114,7 +113,7 @@ void InitializePlanets();
 
 void DisplayObjects(Object *objects, int arraySize);
 
-void readMeshFile(char *filename, float scale, Object *object, Vector rgb);
+void readMeshFile(char* filename, float scale, GLuint* VBO, GLuint* NBO, GLuint* CBO, GLuint* IBO, Vector rgb);
 
 void Mouse(int button, int state, int x, int y);
 
@@ -232,7 +231,7 @@ void Initialize() {
     glDepthFunc(GL_LESS);
 
     // Only show Mesh
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     /* Setup shaders and shader program */
     CreateShaderProgram();
@@ -254,8 +253,8 @@ void Initialize() {
     SetPerspectiveMatrix(45.0, aspect, nearPlane, farPlane, ProjectionMatrix);
 
     /* Set viewing transform */
-    CameraPoseChange[0] = -10;    // x coordinate
-    CameraPoseChange[1] = -20;    // y coordinate
+    CameraPoseChange[0] =  -10;    // x coordinate
+    CameraPoseChange[1] =  -10;    // y coordinate
     CameraPoseChange[2] = -70.0f; // z coordinate
     CameraPoseChange[3] = 15;     // x angle
     CameraPoseChange[4] = 0;      // y angle
@@ -309,49 +308,9 @@ void OnIdle() {
         SetTranslation(12, 0, 8, tmp);
         MultiplyMatrix(camPos, tmp, camPos);
 
-
-
-        /*
-        //2. translate out (x)
-        SetTranslation(12, 0 , 0, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-        //3. Translate up (z)
-        SetTranslation(0, 8 , 0, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-
-
-
-        // down
-        SetRotationZ(25, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-        //4. Rotate 90deg?
-        SetRotationY(180, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-
-
-        SetRotationY(270, tmp);
-        MultiplyMatrix(RotationMatrix, tmp, RotationMatrix);
-
-
-        SetTranslation(12, 0, 0, tmp);
-        MultiplyMatrix(tmp, RotationMatrix, camPos);
-        MultiplyMatrix(planets[camera_following].PositionMatrix, camPos, camPos);
-*/
-
         MultiplyMatrix(camPos, IdentityMatrix, planets[moon].ModelMatrix);
         SetIdentityMatrix(ViewMatrix);
         MultiplyMatrix(camPos, IdentityMatrix, ViewMatrix);
-
-        printf("Moon: ");
-        printMatrix(planets[moon].ModelMatrix, 16);
-        printf("View: ");
-        printMatrix(ViewMatrix, 16);
-
-
     }
 
     /* Issue display refresh */
@@ -489,20 +448,20 @@ void InitializePlanets() {
 
     //sun init
     int pl = sun;
-    planets[pl].meshFile = "models/sun/sol.obj";
-    planets[pl].meshScale = 0.00015;
-    planets[pl].ambientFactor = 10;
+    planets[pl].meshFile = "models/icosphere.obj";
+    planets[pl].meshScale = 3;
+    planets[pl].ambientFactor = 2;
     planets[pl].diffuseFactor = 0;
     planets[pl].specularFactor = 0;
     setMeshFromFile(planets[pl].meshFile, planets[pl].meshScale, &planets[pl], 1, 0.5, 0);
-    SetScaleMatrix(1.5, 1.5, 1.5, planets[pl].Scale);
+    //SetScaleMatrix(1.5, 1.5, 1.5, planets[pl].Scale);
 
     //earth init
     pl = earth;
     //planets[pl].meshFile = "models/earth/Earth2K.obj";
     //planets[pl].meshScale = 0.5;
-    planets[pl].meshFile = "models/sun/sol.obj";
-    planets[pl].meshScale = 0.00015;
+    planets[pl].meshFile = "models/icosphere.obj";
+    planets[pl].meshScale = 1;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -510,14 +469,14 @@ void InitializePlanets() {
     SetTranslation(10, 0, 0, planets[pl].Translate);
     SetScaleMatrix(1, 1, 1, planets[pl].Scale);
     planets[pl].orbitDuration = 20000;
-    planets[pl].rotationDuration = 0;    //2000
+    planets[pl].rotationDuration = 2000;
 
     //uranus init
     pl = uranus;
     //planets[pl].meshFile = "models/uranus/13907_Uranus_v2_l3.obj";
     //planets[pl].meshScale = 0.01;
-    planets[pl].meshFile = "models/sun/sol.obj";
-    planets[pl].meshScale = 0.00015;
+    planets[pl].meshFile = "models/icosphere.obj";
+    planets[pl].meshScale = 1;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -532,8 +491,8 @@ void InitializePlanets() {
     pl = pluto;
     //planets[pl].meshFile = "models/pluto/13909_Pluto_v1_l3.obj";
     //planets[pl].meshScale = 0.005;
-    planets[pl].meshFile = "models/sun/sol.obj";
-    planets[pl].meshScale = 0.00015;
+    planets[pl].meshFile = "models/icosphere";
+    planets[pl].meshScale = 1;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -548,8 +507,8 @@ void InitializePlanets() {
     pl = moon;
     //planets[pl].meshFile = "models/moon/Moon2K.obj";
     //planets[pl].meshScale = 0.5;
-    planets[pl].meshFile = "models/sun/sol.obj";
-    planets[pl].meshScale = 0.00015;
+    planets[pl].meshFile = "models/icosphere.obj";
+    planets[pl].meshScale = 1;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -590,27 +549,24 @@ void ShowControlsInfo()
         "Mouse-Controls are:\n"
         "LMB     -> Move along X/Y\n"
         "RMB     -> Move along Z\n"
-        "MMB     -> Rotate\n");
+        "MMB     -> Rotate\n"
+        "\n"
+        "Light-Controls are\n"
+        "u/j     -> Ambient\n"
+        "i/k     -> Diffuse\n"
+        "o/l     -> Specular\n");
 }
 
 /**
 * Function to update the camera when the Camera Position has changed. Call it after changes!
 */
 void PositionCamera() {
-
-    //printMatrix(CameraPoseChange, 6);
-    printf("before:");
-    printMatrix(ViewMatrix, 16);
-
     float rot[16];
     float tmp[16];
 
     //Translation
     SetTranslation(CameraPoseChange[0], CameraPoseChange[1], CameraPoseChange[2], tmp);
     MultiplyMatrix(ViewMatrix, tmp, ViewMatrix);
-
-    printf("Translation:\n");
-    printMatrix(tmp, 16);
 
     // Rotations
     SetRotationX(CameraPoseChange[3], rot);
@@ -619,10 +575,6 @@ void PositionCamera() {
     SetRotationZ(CameraPoseChange[5], tmp);
     MultiplyMatrix(rot, tmp, rot);
     MultiplyMatrix(ViewMatrix, rot, ViewMatrix);
-
-    printf("after:");
-    printMatrix(ViewMatrix, 16);
-    printf("\n-------\n\n");
 
     // reset array
     for (int i = 0; i < 6; ++i) {
@@ -848,7 +800,7 @@ void setMeshFromFile(char *filename, float scale, Object* object, float red, flo
     color.x = red;
     color.y = green;
     color.z = blue;
-    readMeshFile(filename, scale, object, color);
+    readMeshFile(filename, scale, &object->VBO, &object->NBO, &object->CBO, &object->IBO, color);
 }
 
 /**
@@ -959,14 +911,16 @@ void createCubeMesh(Object *object) {
 * buffer objects with the data
 *
 * Inpute: filename = name of file.obj
-*         scale = uniform scale factor applied to the vertices
+*         scale = scale factor applied to the vertices
 *         VBO = pointer to the Vertex buffer object to fill
+*         NBO = pointer to the Normal buffer object to fill
 *         CBO = pointer to the Color buffer object to fill
 *         IBO = pointer to the Index buffer object to fill
 *         rgb = 3D vector containing the color of the object (r=x, g=y, b=z)
 *******************************************************************/
 
-void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
+void readMeshFile(char* filename, float scale, GLuint* VBO, GLuint* NBO, GLuint* CBO, GLuint* IBO, Vector rgb)
+{
     int i;
     
     /* Structure for loading of OBJ data */
@@ -1056,97 +1010,22 @@ void readMeshFile(char *filename, float scale, Object *object, Vector rgb) {
     }
 
     /* Create buffer objects and load data into buffers*/
-    glGenBuffers(1, &object->VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->VBO);
-    glBufferData(GL_ARRAY_BUFFER, data.vertex_count * 9 * sizeof(GLfloat), vertex_buffer_data, GL_STATIC_DRAW);
+    glGenBuffers(1, VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, *VBO);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count*9*sizeof(GLfloat), vertex_buffer_data, GL_STATIC_DRAW);
 
-    glGenBuffers(1, &object->NBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->NBO);
-    glBufferData(GL_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLfloat), normal_buffer_data, GL_STATIC_DRAW);
+    glGenBuffers(1, NBO);
+    glBindBuffer(GL_ARRAY_BUFFER, *NBO);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count*9*sizeof(GLfloat), normal_buffer_data, GL_STATIC_DRAW);
 
-    glGenBuffers(1, &object->IBO);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object->IBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
+    glGenBuffers(1, CBO);
+    glBindBuffer(GL_ARRAY_BUFFER, *CBO);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count*9*sizeof(GLfloat), color_buffer_data, GL_STATIC_DRAW);
 
-    glGenBuffers(1, &object->CBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->CBO);
-    glBufferData(GL_ARRAY_BUFFER, data.vertex_count * 9 * sizeof(GLfloat), color_buffer_data, GL_STATIC_DRAW);
+    glGenBuffers(1, IBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, *IBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count*3*sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
 }
-
-
-
-/******************************************************************
-*
-* Mouse
-*
-* Function is called on mouse button press; has been seta
-* with glutMouseFunc(), x and y specify mouse coordinates,
-* but are not used here.
-*
-*******************************************************************/
-
-void Mouse(int button, int state, int x, int y) {
-    printf("mouse pressed with button %d.\n"
-           "Mouse State is %d \n"
-           "Mouse Position is (%d,%d)\n\n", button, state, x, y);
-
-    //We store the coordinates upon clicking down
-    if (state == GLUT_DOWN)
-    {
-        originX = x;
-        originY = y;
-        updateCamera = 1;
-    }
-
-    //and update according to the difference once up occurs
-    if(updateCamera && button == 0 && state == GLUT_UP)
-    {
-
-        //Here we move "towards" and "sideways"
-        float diffX = (originX - x) * walkspeed * 0.25;
-        float diffY = (originY - y) * walkspeed * 0.25;
-
-        printf("Difference X: %f.\n"
-           "Difference Y: %f \n\n", diffX, diffY);
-
-        CameraPoseChange[0] += diffX;
-        CameraPoseChange[2] += diffY;
-    }
-
-    if(updateCamera && button == 1 && state == GLUT_UP)
-    {
-        //Here we rotate
-        float diffX = (originX - x) * walkspeed * 0.25;
-        float diffY = (originY - y) * walkspeed * 0.25;
-
-        printf("Difference X: %f.\n"
-           "Difference Y: %f \n\n", diffX, diffY);
-
-        CameraPoseChange[4] += diffX;
-    }
-
-    if(updateCamera && button == 2 && state == GLUT_UP)
-    {
-        //Here we go up and down
-        float diffX = (originX - x) * walkspeed * 0.15;
-        float diffY = (originY - y) * walkspeed * 0.15;
-
-        printf("Difference X: %f.\n"
-           "Difference Y: %f \n\n", diffX, diffY);
-
-        CameraPoseChange[1] -= diffY;
-    }
-
-    if(updateCamera && state == GLUT_UP)
-    {
-        PositionCamera();
-        updateCamera = 0;
-    }
-
-
-    glutPostRedisplay();
-}
-
 
 
 /******************************************************************
@@ -1268,6 +1147,78 @@ void Keyboard(unsigned char key, int x, int y) {
         default:
             break;
     }
+
+    glutPostRedisplay();
+}
+
+/******************************************************************
+*
+* Mouse
+*
+* Function is called on mouse button press; has been seta
+* with glutMouseFunc(), x and y specify mouse coordinates,
+* but are not used here.
+*
+*******************************************************************/
+
+void Mouse(int button, int state, int x, int y) {
+    printf("mouse pressed with button %d.\n"
+           "Mouse State is %d \n"
+           "Mouse Position is (%d,%d)\n\n", button, state, x, y);
+
+    //We store the coordinates upon clicking down
+    if (state == GLUT_DOWN)
+    {
+        originX = x;
+        originY = y;
+        updateCamera = 1;
+    }
+
+    //and update according to the difference once up occurs
+    if(updateCamera && button == 0 && state == GLUT_UP)
+    {
+
+        //Here we move "towards" and "sideways"
+        float diffX = (originX - x) * walkspeed * 0.25;
+        float diffY = (originY - y) * walkspeed * 0.25;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[0] += diffX;
+        CameraPoseChange[2] += diffY;
+    }
+
+    if(updateCamera && button == 1 && state == GLUT_UP)
+    {
+        //Here we rotate
+        float diffX = (originX - x) * walkspeed * 0.25;
+        float diffY = (originY - y) * walkspeed * 0.25;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[4] += diffX;
+    }
+
+    if(updateCamera && button == 2 && state == GLUT_UP)
+    {
+        //Here we go up and down
+        float diffX = (originX - x) * walkspeed * 0.15;
+        float diffY = (originY - y) * walkspeed * 0.15;
+
+        printf("Difference X: %f.\n"
+           "Difference Y: %f \n\n", diffX, diffY);
+
+        CameraPoseChange[1] -= diffY;
+    }
+
+    if(updateCamera && state == GLUT_UP)
+    {
+        PositionCamera();
+        updateCamera = 0;
+    }
+
 
     glutPostRedisplay();
 }
