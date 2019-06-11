@@ -33,7 +33,7 @@ typedef struct Object {
     float Translate[16];
     float Scale[16];
     float meshScale;
-    char* meshFile;
+    char *meshFile;
 
     float PositionMatrix[16];
 
@@ -63,7 +63,7 @@ typedef struct Object {
     float specularFactor;
 
     /* */
-    char* TextureFile;
+    char *TextureFile;
     /* Texture ID */
     GLuint TextureID;
 } Object;
@@ -87,12 +87,14 @@ typedef enum {
 #define DELTA 0.2
 
 /* Indices to vertex attributes; in this case positon only */
-enum DataID {vPosition = 0, vColor = 1, vNormal = 2, vUV = 3};
+enum DataID {
+    vPosition = 0, vColor = 1, vNormal = 2, vUV = 3
+};
 
 /* Light source position */
-float LightPosition1[] = { 0.0, 0.0, 0.0 };    //10.0, 5.0, 5.0
+float LightPosition1[] = {0.0, 0.0, 0.0};    //10.0, 5.0, 5.0
 /* light color */
-float LightColor1[] = { 1.0, 1.0, 1.0 };
+float LightColor1[] = {1.0, 1.0, 1.0};
 
 /* Variables for texture handling */
 GLuint TextureUniform;
@@ -121,7 +123,7 @@ void createQuadMesh(Object *object);
 
 void updateWindowSize(int width, int height);
 
-void SetupTexture(GLuint *TextureID, char* filename);
+void SetupTexture(GLuint *TextureID, char *filename);
 
 float CalcRotAngle(int time, float duration);
 
@@ -129,7 +131,8 @@ void InitializePlanets();
 
 void DisplayObjects(Object *objects, int arraySize);
 
-void readMeshFile(char* filename, float scale, GLuint* VBO, GLuint* CBO, GLuint* NBO, GLuint* UVBO, GLuint* IBO, Vector rgb);
+void
+readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO, Vector rgb);
 
 void Mouse(int button, int state, int x, int y);
 
@@ -156,7 +159,7 @@ int winHeight = 800;
 
 /* Flag for starting/stopping animation */
 GLboolean anim = GL_TRUE;
-float speedScale = 1;
+float speedScale = .3;
 
 /* Define the number of Planets */
 #define nbPlanets 5
@@ -184,9 +187,6 @@ float originX, originY; //they are just temporary data for mouse movement
 int updateCamera = 0; //this too
 
 
-
-
-
 /******************************************************************
 *
 * OpenGL Functions
@@ -202,7 +202,7 @@ int updateCamera = 0; //this too
 int main(int argc, char **argv) {
     /* Initialize GLUT; set double buffered window and RGBA color model */
     glutInit(&argc, argv);
-    glutInitContextProfile( GLUT_COMPATIBILITY_PROFILE );
+    glutInitContextProfile(GLUT_COMPATIBILITY_PROFILE);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(winWidth, winHeight);
     glutInitWindowPosition(200, 100);
@@ -243,12 +243,12 @@ int main(int argc, char **argv) {
  * vertex buffer objects, and to setup the vertex and fragment shader;
  */
 void Initialize() {
-	/* We create all the planets */
+    /* We create all the planets */
     InitializePlanets();
 
 
     /* Set background (clear) color to dark olive */
-    glClearColor(0.0, 0.2, 0.2, 0.0);
+    glClearColor(0.0, 0.01, 0.01, 0.0);
 
     /* Enable depth testing */
     glEnable(GL_DEPTH_TEST);
@@ -262,12 +262,10 @@ void Initialize() {
     /* Setup shaders and shader program */
     CreateShaderProgram();
 
- 
-
     /* Initialize matrices For view and Camera */
     SetIdentityMatrix(ProjectionMatrix);
     SetIdentityMatrix(ViewMatrix);
-    //SetIdentityMatrix(IdentityMatrix);
+    SetIdentityMatrix(IdentityMatrix);
 
     /* Set projection transform */
     float aspect = (float) winWidth / winHeight;
@@ -315,31 +313,7 @@ void OnIdle() {
 
     /* camera positioning*/
     if (camera_following > -1 && camera_following < nbPlanets) {
-
-        float RotationMatrix[16];
-        float tmp[16];
-        float camPos[16];
-        SetIdentityMatrix(camPos);
-        SetIdentityMatrix(RotationMatrix);
-
-        // Translate to observed planet
-        MultiplyMatrix(camPos, planets[camera_following].PositionMatrix, camPos);
-
-
-        //translate out x, up z
-        SetTranslation(12, 0, 8, tmp);
-        MultiplyMatrix(camPos, tmp, camPos);
-
-        MultiplyMatrix(camPos, IdentityMatrix, planets[moon].ModelMatrix);
-        SetIdentityMatrix(ViewMatrix);
-        MultiplyMatrix(camPos, IdentityMatrix, ViewMatrix);
-
-        printf("Moon: ");
-        printMatrix(planets[moon].ModelMatrix, 16);
-        printf("View: ");
-        printMatrix(ViewMatrix, 16);
-
-
+        printf("camera follow not implemented");
     }
 
     /* Issue display refresh */
@@ -463,7 +437,6 @@ void CreateShaderProgram() {
 void InitializePlanets() {
     //Create them
     for (int i = 0; i < nbPlanets; i++) {
-        createCubeMesh(&planets[i]);
         SetIdentityMatrix(planets[i].ModelMatrix);
         SetIdentityMatrix(planets[i].Scale);
         SetIdentityMatrix(planets[i].Translate);
@@ -497,7 +470,6 @@ void InitializePlanets() {
     SetupTextureFile(&planets[pl]);
     SetupMeshFile(&planets[pl], getColor(0, 0.5, 1));
     SetTranslation(10, 0, 0, planets[pl].Translate);
-    SetScaleMatrix(1, 1, 1, planets[pl].Scale);
     planets[pl].orbitDuration = 20000;
     planets[pl].rotationDuration = 2000;
 
@@ -521,7 +493,7 @@ void InitializePlanets() {
     pl = pluto;
     planets[pl].meshFile = "models/benny.obj";
     planets[pl].TextureFile = "data/benny.bmp";
-    planets[pl].meshScale = 30;
+    planets[pl].meshScale = 8;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -535,16 +507,16 @@ void InitializePlanets() {
 
     // moon init
     pl = moon;
-    planets[pl].meshFile = "models/earth.obj";
-    planets[pl].TextureFile = "data/earth_tex.bmp";
-    planets[pl].meshScale = 0.05;
+    planets[pl].meshFile = "models/Earth.obj";
+    planets[pl].meshScale = .016;
+    planets[pl].TextureFile = "data/sun_tex.bmp";
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupMeshFile(&planets[pl], getColor(0.4, 0.4, 0.4));
     SetupTextureFile(&planets[pl]);
-    SetTranslation(3, 0, 0, planets[pl].Translate);
-    //SetScaleMatrix(.5, .5, .5, planets[pl].Scale);
+    SetupMeshFile(&planets[pl], getColor(1, 1, 1));
+    SetTranslation(5, 0, 0, planets[pl].Translate);
+    //SetScaleMatrix(1, 1, 1, planets[pl].Scale);
     planets[pl].orbitDuration = 3000;
     planets[pl].rotateAround = earth;
 }
@@ -552,8 +524,7 @@ void InitializePlanets() {
 /**
 * Function to show a quick controls guide at the beginning
 */
-void ShowControlsInfo()
-{
+void ShowControlsInfo() {
     /* Keyboard-Controls are:
         ^       -> Reset Camera
         0-4     -> Fix Camera to a planet
@@ -569,17 +540,22 @@ void ShowControlsInfo()
      */
 
     printf(
-        "^       -> Reset Camera\n"
-        "0-4     -> Fix Camera to a planet\n"
-        "' '     -> Disable fixed camera\n"
-        "w/a/s/d -> Move along X/Y\n"
-        "y/x     -> Move along Z\n"         //ugh, pretty unlucky named isn't it?
-        "q/e     -> Rotate\n"
-        "\n"
-        "Mouse-Controls are:\n"
-        "LMB     -> Move along X/Y\n"
-        "RMB     -> Move along Z\n"
-        "MMB     -> Rotate\n");
+            "^       -> Reset Camera\n"
+            "0-4     -> Fix Camera to a planet\n"
+            "' '     -> Disable fixed camera\n"
+            "w/a/s/d -> Move along X/Y\n"
+            "y/x     -> Move along Z\n"
+            "q/e     -> Rotate\n"
+            "\n"
+            "Mouse-Controls are:\n"
+            "LMB     -> Move along X/Y\n"
+            "RMB     -> Move along Z\n"
+            "MMB     -> Rotate\n"
+            "\n"
+            "Light-Controls are\n"
+            "u/j     -> Ambient\n"
+            "i/k     -> Diffuse\n"
+            "o/l     -> Specular\n");
 }
 
 /**
@@ -687,6 +663,7 @@ void placePlanet(Object *object, int time) {
     MultiplyMatrix(object->ModelMatrix, IdentityMatrix, object->PositionMatrix);
 
 
+
     // 4. Rotation around Self
     if (object->rotationDuration != 0) {
         SetRotationY(CalcRotAngle(time, object->rotationDuration), object->RotationMatrixAnim);
@@ -739,7 +716,7 @@ void DisplayObjects(Object *objects, int arraySize) {
         glBindTexture(GL_TEXTURE_2D, objects[i].TextureID);
 
         /* Get texture uniform handle from fragment shader */
-        TextureUniform  = glGetUniformLocation(ShaderProgram, "myTextureSampler");
+        TextureUniform = glGetUniformLocation(ShaderProgram, "myTextureSampler");
         /* Set location of uniform sampler variable */
         glUniform1i(TextureUniform, 0);
 
@@ -751,17 +728,17 @@ void DisplayObjects(Object *objects, int arraySize) {
         /* Bind color buffer */
         glEnableVertexAttribArray(vColor);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].CBO);
-        glVertexAttribPointer(vColor, 3, GL_FLOAT,GL_FALSE, 0, 0);
+        glVertexAttribPointer(vColor, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
         /* Bind normal buffer */
         glEnableVertexAttribArray(vNormal);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].NBO);
-        glVertexAttribPointer(vNormal, 3, GL_FLOAT,GL_FALSE, 0, 0);
+        glVertexAttribPointer(vNormal, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
         /* Bind uv buffer */
         glEnableVertexAttribArray(vUV);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].UVBO);
-        glVertexAttribPointer(vUV, 2, GL_FLOAT,GL_FALSE, 0, 0);
+        glVertexAttribPointer(vUV, 2, GL_FLOAT, GL_FALSE, 0, 0);
 
         /* Bind index buffer */
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, objects[i].IBO);
@@ -771,24 +748,21 @@ void DisplayObjects(Object *objects, int arraySize) {
 
         /* Associate program with uniform shader matrices */
         GLint projectionUniform = glGetUniformLocation(ShaderProgram, "ProjectionMatrix");
-        if (projectionUniform == -1)
-        {
+        if (projectionUniform == -1) {
             fprintf(stderr, "Could not bind uniform ProjectionMatrix\n");
             exit(-1);
         }
         glUniformMatrix4fv(projectionUniform, 1, GL_TRUE, ProjectionMatrix);
 
         GLint ViewUniform = glGetUniformLocation(ShaderProgram, "ViewMatrix");
-        if (ViewUniform == -1)
-        {
+        if (ViewUniform == -1) {
             fprintf(stderr, "Could not bind uniform ViewMatrix\n");
             exit(-1);
         }
         glUniformMatrix4fv(ViewUniform, 1, GL_TRUE, ViewMatrix);
 
         GLint RotationUniform = glGetUniformLocation(ShaderProgram, "ModelMatrix");
-        if (RotationUniform == -1)
-        {
+        if (RotationUniform == -1) {
             fprintf(stderr, "Could not bind uniform ModelMatrix\n");
             exit(-1);
         }
@@ -813,7 +787,7 @@ void DisplayObjects(Object *objects, int arraySize) {
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
         /* Issue draw command, using indexed triangle list */
-        glDrawElements(GL_TRIANGLES, size/sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
+        glDrawElements(GL_TRIANGLES, size / sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
 
         /* Disable attributes */
         glDisableVertexAttribArray(vPosition);
@@ -833,9 +807,8 @@ void updateWindowSize(int width, int height) {
     winHeight = height;
 }
 
-void SetupTextureFile(Object *object)
-{
-	SetupTexture(&object->TextureID, object->TextureFile);
+void SetupTextureFile(Object *object) {
+    SetupTexture(&object->TextureID, object->TextureFile);
 }
 
 /******************************************************************
@@ -849,14 +822,12 @@ void SetupTextureFile(Object *object)
 *        filename = path to bitmap file to read
 *******************************************************************/
 
-void SetupTexture(GLuint *TextureID, char* filename)
-{
+void SetupTexture(GLuint *TextureID, char *filename) {
     /* Allocate texture container */
     Texture = malloc(sizeof(TextureDataPtr));
 
     int success = LoadTexture(filename, Texture);
-    if (!success)
-    {
+    if (!success) {
         printf("Error loading texture. Exiting.\n");
         exit(-1);
     }
@@ -1007,30 +978,31 @@ void createCubeMesh(Object *object) {
 *******************************************************************/
 
 
-void createQuadMesh(Object *object)
-{
+void createQuadMesh(Object *object) {
     Vector rgb;
-    rgb.x = 1.0; rgb.y = 1.0; rgb.z = 1.0;
+    rgb.x = 1.0;
+    rgb.y = 1.0;
+    rgb.z = 1.0;
 
     GLfloat vertex_buffer_data[] = { /* 8 cube vertices XYZ */
-            -1.0, -1.0,  0.0,
-            1.0, -1.0,  0.0,
-            1.0,  1.0,  0.0,
-            -1.0,  1.0,  0.0,
+            -1.0, -1.0, 0.0,
+            1.0, -1.0, 0.0,
+            1.0, 1.0, 0.0,
+            -1.0, 1.0, 0.0,
     };
 
     GLfloat color_buffer_data[] = { /* RGB values for 8 vertices */
-            rgb.x, rgb.y,  rgb.z,
-            rgb.x, rgb.y,  rgb.z,
-            rgb.x, rgb.y,  rgb.z,
-            rgb.x, rgb.y,  rgb.z,
+            rgb.x, rgb.y, rgb.z,
+            rgb.x, rgb.y, rgb.z,
+            rgb.x, rgb.y, rgb.z,
+            rgb.x, rgb.y, rgb.z,
     };
 
     GLfloat normal_buffer_data[] = { /* Normal coords for 8 vertices */
-            0.0, 0.0,  -1.0,
-            0.0, 0.0,  -1.0,
-            0.0, 0.0,  -1.0,
-            0.0, 0.0,  -1.0,
+            0.0, 0.0, -1.0,
+            0.0, 0.0, -1.0,
+            0.0, 0.0, -1.0,
+            0.0, 0.0, -1.0,
     };
 
     GLfloat uv_buffer_data[] = { /* UV coords for 8 vertices */
@@ -1081,13 +1053,12 @@ void createQuadMesh(Object *object)
  * @param object    The Object where the Mesh will be set
  * @param rgb 
  */
-void SetupMeshFile(Object* object, Vector rgb) 
-{
-	readMeshFile(object->meshFile, object->meshScale, &object->VBO, &object->CBO, &object->NBO, &object->UVBO, &object->IBO, rgb);
+void SetupMeshFile(Object *object, Vector rgb) {
+    readMeshFile(object->meshFile, object->meshScale, &object->VBO, &object->CBO, &object->NBO, &object->UVBO,
+                 &object->IBO, rgb);
 }
 
-Vector getColor(float red, float green, float blue)
-{
+Vector getColor(float red, float green, float blue) {
     Vector color;
     color.x = red;
     color.y = green;
@@ -1112,113 +1083,101 @@ Vector getColor(float red, float green, float blue)
 *         rgb = 3D vector containing the color of the object (r=x, g=y, b=z)
 *******************************************************************/
 
-void readMeshFile(char* filename, float scale, GLuint* VBO, GLuint* CBO, GLuint* NBO, GLuint* UVBO, GLuint* IBO, Vector rgb)
-{
+void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO,
+                  Vector rgb) {
     int i, j;
-    
+
     /* Structure for loading of OBJ data */
     obj_scene_data data;
 
     /* Load first OBJ model */
     int success = parse_obj_scene(&data, filename);
 
-    if(!success)
+    if (!success)
         printf("Could not load file. Exiting.\n");
 
     /*  Copy mesh data from structs into appropriate arrays */
     int indx = data.face_count;
 
-    GLushort* index_buffer_data = (GLushort*) calloc (indx*3, sizeof(GLushort));
-    GLfloat* vertex_buffer_data = (GLfloat*) calloc (indx*9, sizeof(GLfloat));
-    GLfloat* color_buffer_data = (GLfloat*) calloc (indx*9, sizeof(GLfloat));
-    GLfloat* normal_buffer_data = (GLfloat*) calloc (indx*9, sizeof(GLfloat));
-    GLfloat* uv_buffer_data = (GLfloat*) calloc (indx*6, sizeof(GLfloat));
+    GLushort *index_buffer_data = (GLushort *) calloc(indx * 3, sizeof(GLushort));
+    GLfloat *vertex_buffer_data = (GLfloat *) calloc(indx * 9, sizeof(GLfloat));
+    GLfloat *color_buffer_data = (GLfloat *) calloc(indx * 9, sizeof(GLfloat));
+    GLfloat *normal_buffer_data = (GLfloat *) calloc(indx * 9, sizeof(GLfloat));
+    GLfloat *uv_buffer_data = (GLfloat *) calloc(indx * 6, sizeof(GLfloat));
 
     /* for each triangle... */
-    for(i=0; i<indx; i++)
-    {
-        int offset3D = i*9;
-        int offset2D = i*6;
+    for (i = 0; i < indx; i++) {
+        int offset3D = i * 9;
+        int offset2D = i * 6;
 
         /* fill VBO for this triangle (x,y,z coords for 3 vertices = 9 values) */
-        for(j=0; j<3; j++)
-        {
+        for (j = 0; j < 3; j++) {
             /* Index of current vertex */
-            int idVert = (GLushort)(*data.face_list[i]).vertex_index[j];      
-            vertex_buffer_data[offset3D + j*3 ] = (GLfloat)(*data.vertex_list[idVert]).e[0]*scale;
-            vertex_buffer_data[offset3D + j*3 + 1] = (GLfloat)(*data.vertex_list[idVert]).e[1]*scale;
-            vertex_buffer_data[offset3D + j*3 + 2] = (GLfloat)(*data.vertex_list[idVert]).e[2]*scale;
+            int idVert = (GLushort) (*data.face_list[i]).vertex_index[j];
+            vertex_buffer_data[offset3D + j * 3] = (GLfloat) (*data.vertex_list[idVert]).e[0] * scale;
+            vertex_buffer_data[offset3D + j * 3 + 1] = (GLfloat) (*data.vertex_list[idVert]).e[1] * scale;
+            vertex_buffer_data[offset3D + j * 3 + 2] = (GLfloat) (*data.vertex_list[idVert]).e[2] * scale;
         }
 
         /* fill Normal buffer for this triangle */
-        if( (*data.face_list[i]).normal_index[0] != -1 )
-        {
-            for(j=0; j<3; j++)
-            {
-                int idNorm = (GLushort)(*data.face_list[i]).normal_index[j]; 
-                normal_buffer_data[offset3D + j*3 ] = (GLfloat)(*data.vertex_normal_list[idNorm]).e[0];
-                normal_buffer_data[offset3D + j*3 + 1] = (GLfloat)(*data.vertex_normal_list[idNorm]).e[1];
-                normal_buffer_data[offset3D + j*3 + 2] = (GLfloat)(*data.vertex_normal_list[idNorm]).e[2];
+        if ((*data.face_list[i]).normal_index[0] != -1) {
+            for (j = 0; j < 3; j++) {
+                int idNorm = (GLushort) (*data.face_list[i]).normal_index[j];
+                normal_buffer_data[offset3D + j * 3] = (GLfloat) (*data.vertex_normal_list[idNorm]).e[0];
+                normal_buffer_data[offset3D + j * 3 + 1] = (GLfloat) (*data.vertex_normal_list[idNorm]).e[1];
+                normal_buffer_data[offset3D + j * 3 + 2] = (GLfloat) (*data.vertex_normal_list[idNorm]).e[2];
             }
-        }
-        else
-        {
-            for(j=0; j<3; j++)
-            {
-                normal_buffer_data[offset3D + j*3 ] = vertex_buffer_data[offset3D + j*3 ];
-                normal_buffer_data[offset3D + j*3 + 1] = vertex_buffer_data[offset3D + j*3 + 1];
-                normal_buffer_data[offset3D + j*3 + 2] = vertex_buffer_data[offset3D + j*3 + 2];
+        } else {
+            for (j = 0; j < 3; j++) {
+                normal_buffer_data[offset3D + j * 3] = vertex_buffer_data[offset3D + j * 3];
+                normal_buffer_data[offset3D + j * 3 + 1] = vertex_buffer_data[offset3D + j * 3 + 1];
+                normal_buffer_data[offset3D + j * 3 + 2] = vertex_buffer_data[offset3D + j * 3 + 2];
             }
         }
 
         /* fill UV buffer for this triangle */
-        if( (*data.face_list[i]).texture_index[0] != -1 )
-        {
-            for(j=0; j<3; j++)
-            {
-                int idUV = (GLushort)(*data.face_list[i]).texture_index[j];
-                uv_buffer_data[offset2D + j*2 ] = (GLfloat)(*data.vertex_texture_list[idUV]).e[0];
-                uv_buffer_data[offset2D + j*2 + 1] = (GLfloat)(*data.vertex_texture_list[idUV]).e[1];
+        if ((*data.face_list[i]).texture_index[0] != -1) {
+            for (j = 0; j < 3; j++) {
+                int idUV = (GLushort) (*data.face_list[i]).texture_index[j];
+                uv_buffer_data[offset2D + j * 2] = (GLfloat) (*data.vertex_texture_list[idUV]).e[0];
+                uv_buffer_data[offset2D + j * 2 + 1] = (GLfloat) (*data.vertex_texture_list[idUV]).e[1];
             }
         }
 
         /* fill Color buffer for this triangle */
-        for(j=0; j<3; j++)
-        {
-            color_buffer_data[offset3D + j*3 ] = (GLfloat)(rgb.x);
-            color_buffer_data[offset3D + j*3 + 1] = (GLfloat)(rgb.y);
-            color_buffer_data[offset3D + j*3 + 2] = (GLfloat)(rgb.z);
+        for (j = 0; j < 3; j++) {
+            color_buffer_data[offset3D + j * 3] = (GLfloat) (rgb.x);
+            color_buffer_data[offset3D + j * 3 + 1] = (GLfloat) (rgb.y);
+            color_buffer_data[offset3D + j * 3 + 2] = (GLfloat) (rgb.z);
         }
 
         /* Fill indices buffer for this triangles (3 indices) */
-        index_buffer_data[i*3] = i*3;      
-        index_buffer_data[i*3+1] = i*3+1;
-        index_buffer_data[i*3+2] = i*3+2;
+        index_buffer_data[i * 3] = i * 3;
+        index_buffer_data[i * 3 + 1] = i * 3 + 1;
+        index_buffer_data[i * 3 + 2] = i * 3 + 2;
     }
 
     /* Create buffer objects and load data into buffers*/
     glGenBuffers(1, VBO);
     glBindBuffer(GL_ARRAY_BUFFER, *VBO);
-    glBufferData(GL_ARRAY_BUFFER, data.face_count*9*sizeof(GLfloat), vertex_buffer_data, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLfloat), vertex_buffer_data, GL_STATIC_DRAW);
 
     glGenBuffers(1, CBO);
     glBindBuffer(GL_ARRAY_BUFFER, *CBO);
-    glBufferData(GL_ARRAY_BUFFER, data.face_count*9*sizeof(GLfloat), color_buffer_data, GL_STATIC_DRAW);
-    
+    glBufferData(GL_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLfloat), color_buffer_data, GL_STATIC_DRAW);
+
     glGenBuffers(1, NBO);
     glBindBuffer(GL_ARRAY_BUFFER, *NBO);
-    glBufferData(GL_ARRAY_BUFFER, data.face_count*9*sizeof(GLfloat), normal_buffer_data, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLfloat), normal_buffer_data, GL_STATIC_DRAW);
 
     glGenBuffers(1, UVBO);
     glBindBuffer(GL_ARRAY_BUFFER, *UVBO);
-    glBufferData(GL_ARRAY_BUFFER, data.face_count*6*sizeof(GLfloat), uv_buffer_data, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count * 6 * sizeof(GLfloat), uv_buffer_data, GL_STATIC_DRAW);
 
     glGenBuffers(1, IBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, *IBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count*3*sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count * 3 * sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
 }
-
-
 
 
 /******************************************************************
@@ -1237,54 +1196,49 @@ void Mouse(int button, int state, int x, int y) {
            "Mouse Position is (%d,%d)\n\n", button, state, x, y);
 
     //We store the coordinates upon clicking down
-    if (state == GLUT_DOWN)
-    {
+    if (state == GLUT_DOWN) {
         originX = x;
         originY = y;
         updateCamera = 1;
     }
 
     //and update according to the difference once up occurs
-    if(updateCamera && button == 0 && state == GLUT_UP)
-    {
+    if (updateCamera && button == 0 && state == GLUT_UP) {
 
         //Here we move "towards" and "sideways"
         float diffX = (originX - x) * walkspeed * 0.25;
         float diffY = (originY - y) * walkspeed * 0.25;
 
         printf("Difference X: %f.\n"
-           "Difference Y: %f \n\n", diffX, diffY);
+               "Difference Y: %f \n\n", diffX, diffY);
 
         CameraPoseChange[0] += diffX;
         CameraPoseChange[2] += diffY;
     }
 
-    if(updateCamera && button == 1 && state == GLUT_UP)
-    {
+    if (updateCamera && button == 1 && state == GLUT_UP) {
         //Here we rotate
         float diffX = (originX - x) * walkspeed * 0.25;
         float diffY = (originY - y) * walkspeed * 0.25;
 
         printf("Difference X: %f.\n"
-           "Difference Y: %f \n\n", diffX, diffY);
+               "Difference Y: %f \n\n", diffX, diffY);
 
         CameraPoseChange[4] += diffX;
     }
 
-    if(updateCamera && button == 2 && state == GLUT_UP)
-    {
+    if (updateCamera && button == 2 && state == GLUT_UP) {
         //Here we go up and down
         float diffX = (originX - x) * walkspeed * 0.15;
         float diffY = (originY - y) * walkspeed * 0.15;
 
         printf("Difference X: %f.\n"
-           "Difference Y: %f \n\n", diffX, diffY);
+               "Difference Y: %f \n\n", diffX, diffY);
 
         CameraPoseChange[1] -= diffY;
     }
 
-    if(updateCamera && state == GLUT_UP)
-    {
+    if (updateCamera && state == GLUT_UP) {
         PositionCamera();
         updateCamera = 0;
     }
@@ -1292,7 +1246,6 @@ void Mouse(int button, int state, int x, int y) {
 
     glutPostRedisplay();
 }
-
 
 
 /******************************************************************
@@ -1418,14 +1371,10 @@ void Keyboard(unsigned char key, int x, int y) {
     glutPostRedisplay();
 }
 
-void updateShadingCoefficient(shadingCoefficients coefficient, float d_value)
-{
-    for(int i = 0; i < nbPlanets; i++)
-    {
-        if(i != sun)
-        {
-            switch (coefficient)
-            {
+void updateShadingCoefficient(shadingCoefficients coefficient, float d_value) {
+    for (int i = 0; i < nbPlanets; i++) {
+        if (i != sun) {
+            switch (coefficient) {
                 case ambient:
                     planets[i].ambientFactor += d_value;
                     break;
