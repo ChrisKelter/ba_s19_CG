@@ -6,6 +6,7 @@
 /* OpenGL includes */
 #include <GL/glew.h>
 #include <GL/freeglut.h>
+#include <LoadTexture.h>
 
 /* Local includes */
 #include "LoadShader.h"    /* Loading function for shader code */
@@ -114,6 +115,7 @@ void ShowControlsInfo();
 void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType);
 
 void CreateShaderProgram();
+void createSkyboxShaderProgram();
 
 void createPyramidMesh(Object *object);
 
@@ -130,6 +132,7 @@ float CalcRotAngle(int time, float duration);
 void InitializePlanets();
 
 void DisplayObjects(Object *objects, int arraySize);
+void DisplaySkybox();
 
 void
 readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO, Vector rgb);
@@ -153,6 +156,8 @@ void PositionCamera();
 
 Vector getColor(float red, float green, float blue);
 
+int setupSkybox();
+
 /* Window parameters */
 int winWidth = 1000;
 int winHeight = 800;
@@ -167,9 +172,18 @@ Object planets[nbPlanets];
 
 
 /* Strings for loading and storing shader code */
-static const char *VertexShaderString;
-static const char *FragmentShaderString;
+static const char *PhongVertexShaderString;
+static const char *PhongFragmentShaderString;
+static const char *SkyboxVertexShaderString;
+static const char *SkyboxFragmentShaderString;
+
 GLuint ShaderProgram;
+
+/* Skybox variables*/
+GLuint SkyboxShaderProgram;
+GLuint skyboxVAO, skyboxVBO;
+GLuint skyboxTextureID;
+
 
 /* Matrices for uniform variables in vertex shader */
 float ProjectionMatrix[16];     /* Perspective projection matrix */
@@ -245,7 +259,7 @@ int main(int argc, char **argv) {
 void Initialize() {
     /* We create all the planets */
     InitializePlanets();
-
+    setupSkybox();
 
     /* Set background (clear) color to dark olive */
     glClearColor(0.0, 0.01, 0.01, 0.0);
@@ -256,11 +270,12 @@ void Initialize() {
 
     glDisable(GL_CULL_FACE);
 
-    // Only show Mesh
+    // Fill out faces on rendering
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     /* Setup shaders and shader program */
     CreateShaderProgram();
+    createSkyboxShaderProgram();
 
     /* Initialize matrices For view and Camera */
     SetIdentityMatrix(ProjectionMatrix);
@@ -313,7 +328,7 @@ void OnIdle() {
 
     /* camera positioning*/
     if (camera_following > -1 && camera_following < nbPlanets) {
-        printf("camera follow not implemented");
+        //printf("camera follow not implemented\n");
     }
 
     /* Issue display refresh */
@@ -330,13 +345,51 @@ void Display() {
     /* Clear window; color specified in 'Initialize()' */
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    //glUseProgram(SkyboxShaderProgram);
     /* For each object in the scene */
     DisplayObjects(planets, nbPlanets);
-
+    DisplaySkybox();
     /* Swap between front and back buffer */
     glutSwapBuffers();
 }
 
+void DisplaySkybox(){
+
+    glDepthFunc(GL_LEQUAL);
+    glUseProgram(SkyboxShaderProgram);
+
+
+    GLint skyboxUniform = glGetUniformLocation(SkyboxShaderProgram, "skybox");
+    glUniform1f(skyboxUniform, skyboxVBO);
+
+    GLint view = glGetUniformLocation(SkyboxShaderProgram, "view");
+    if (view == -1) {
+        fprintf(stderr, "Could not bind uniform view\n");
+        exit(-1);
+    }
+    glUniformMatrix4fv(view,1, GL_FALSE, ViewMatrix);
+
+    GLint projection = glGetUniformLocation(SkyboxShaderProgram, "projection");
+    if (projection == -1) {
+        fprintf(stderr, "Could not bind uniform projection\n");
+        exit(-1);
+    }
+    glUniformMatrix4fv(projection,1, GL_FALSE, ProjectionMatrix);
+
+    GLint skybox = glGetUniformLocation(SkyboxShaderProgram, "skybox");
+    if (skybox == -1) {
+        fprintf(stderr, "Could not bind uniform skybox\n");
+        exit(-1);
+    }
+    glUniform1i(skybox, skyboxVBO);
+
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxTextureID);
+    glBindVertexArray(skyboxVAO);
+    glDrawArrays(GL_TRIANGLES, 0, 36);
+    glDepthMask(GL_TRUE);
+}
 /**
  * This function creates and adds individual shaders
  */
@@ -384,12 +437,12 @@ void CreateShaderProgram() {
     }
 
     /* Load shader code from file */
-    VertexShaderString = LoadShader("shaders/phong.vs");
-    FragmentShaderString = LoadShader("shaders/phong.fs");
+    PhongVertexShaderString = LoadShader("shaders/phong.vs");
+    PhongFragmentShaderString = LoadShader("shaders/phong.fs");
 
     /* Separately add vertex and fragment shader to program */
-    AddShader(ShaderProgram, VertexShaderString, GL_VERTEX_SHADER);
-    AddShader(ShaderProgram, FragmentShaderString, GL_FRAGMENT_SHADER);
+    AddShader(ShaderProgram, PhongVertexShaderString, GL_VERTEX_SHADER);
+    AddShader(ShaderProgram, PhongFragmentShaderString, GL_FRAGMENT_SHADER);
 
     GLint Success = 0;
     GLchar ErrorLog[1024];
@@ -420,6 +473,51 @@ void CreateShaderProgram() {
     glUseProgram(ShaderProgram);
 }
 
+void createSkyboxShaderProgram(){
+/* Allocate shader object */
+    SkyboxShaderProgram = glCreateProgram();
+
+    if (SkyboxShaderProgram == 0) {
+        fprintf(stderr, "Error creating shader program\n");
+        exit(1);
+    }
+
+    /* Load shader code from file */
+    SkyboxVertexShaderString = LoadShader("shaders/skybox.vs");
+    SkyboxFragmentShaderString = LoadShader("shaders/skybox.fs");
+
+    /* Separately add vertex and fragment shader to program */
+    AddShader(SkyboxShaderProgram, SkyboxVertexShaderString, GL_VERTEX_SHADER);
+    AddShader(SkyboxShaderProgram, SkyboxFragmentShaderString, GL_FRAGMENT_SHADER);
+
+    GLint Success = 0;
+    GLchar ErrorLog[1024];
+
+    /* Link shader code into executable shader program */
+    glLinkProgram(SkyboxShaderProgram);
+
+    /* Check results of linking step */
+    glGetProgramiv(SkyboxShaderProgram, GL_LINK_STATUS, &Success);
+
+    if (Success == 0) {
+        glGetProgramInfoLog(SkyboxShaderProgram, sizeof(ErrorLog), NULL, ErrorLog);
+        fprintf(stderr, "Error linking shader program: '%s'\n", ErrorLog);
+        exit(1);
+    }
+
+    /* Check if shader program can be executed */
+    glValidateProgram(SkyboxShaderProgram);
+    glGetProgramiv(SkyboxShaderProgram, GL_VALIDATE_STATUS, &Success);
+
+    if (!Success) {
+        glGetProgramInfoLog(SkyboxShaderProgram, sizeof(ErrorLog), NULL, ErrorLog);
+        fprintf(stderr, "Invalid shader program: '%s'\n", ErrorLog);
+        exit(1);
+    }
+
+    /* Put linked shader program into drawing pipeline */
+    //glUseProgram(SkyboxShaderProgram);
+}
 
 
 /******************************************************************
@@ -810,6 +908,8 @@ void updateWindowSize(int width, int height) {
 void SetupTextureFile(Object *object) {
     SetupTexture(&object->TextureID, object->TextureFile);
 }
+
+
 
 /******************************************************************
 *
@@ -1387,4 +1487,93 @@ void updateShadingCoefficient(shadingCoefficients coefficient, float d_value) {
             }
         }
     }
+}
+
+int setupSkybox() {
+    // right - left - top - bottom - back - front
+    char texturenames[6][23] = {"data/skybox/right.bmp", "data/skybox/left.bmp", "data/skybox/top.bmp",
+                                "data/skybox/bottom.bmp", "data/skybox/back.bmp", "data/skybox/front.bmp"};
+
+    glActiveTexture(GL_TEXTURE0);
+    glGenTextures(1, &skyboxTextureID);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxTextureID);
+
+    for (int i = 0; i < 6; i++) {
+        Texture = malloc(sizeof(TextureDataPtr));
+        int success = LoadTexture(texturenames[i], Texture);
+        if (!success) {
+            printf("error loading texture %s . Exiting.\n", texturenames[i]);
+            exit(-1);
+        }
+
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
+                     0, GL_RGB,
+                     Texture->width, Texture->height,
+                     0, GL_BGR,
+                     GL_UNSIGNED_BYTE, Texture->data);
+    }
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
+    float skyboxVertices[] = {
+            -1.0f,  1.0f, -1.0f,
+            -1.0f, -1.0f, -1.0f,
+            1.0f, -1.0f, -1.0f,
+            1.0f, -1.0f, -1.0f,
+            1.0f,  1.0f, -1.0f,
+            -1.0f,  1.0f, -1.0f,
+
+            -1.0f, -1.0f,  1.0f,
+            -1.0f, -1.0f, -1.0f,
+            -1.0f,  1.0f, -1.0f,
+            -1.0f,  1.0f, -1.0f,
+            -1.0f,  1.0f,  1.0f,
+            -1.0f, -1.0f,  1.0f,
+
+            1.0f, -1.0f, -1.0f,
+            1.0f, -1.0f,  1.0f,
+            1.0f,  1.0f,  1.0f,
+            1.0f,  1.0f,  1.0f,
+            1.0f,  1.0f, -1.0f,
+            1.0f, -1.0f, -1.0f,
+
+            -1.0f, -1.0f,  1.0f,
+            -1.0f,  1.0f,  1.0f,
+            1.0f,  1.0f,  1.0f,
+            1.0f,  1.0f,  1.0f,
+            1.0f, -1.0f,  1.0f,
+            -1.0f, -1.0f,  1.0f,
+
+            -1.0f,  1.0f, -1.0f,
+            1.0f,  1.0f, -1.0f,
+            1.0f,  1.0f,  1.0f,
+            1.0f,  1.0f,  1.0f,
+            -1.0f,  1.0f,  1.0f,
+            -1.0f,  1.0f, -1.0f,
+
+            -1.0f, -1.0f, -1.0f,
+            -1.0f, -1.0f,  1.0f,
+            1.0f, -1.0f, -1.0f,
+            1.0f, -1.0f, -1.0f,
+            -1.0f, -1.0f,  1.0f,
+            1.0f, -1.0f,  1.0f
+    };
+
+
+    glGenBuffers(1, &skyboxVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, skyboxVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
+
+
+    glGenVertexArrays(1, &skyboxVAO);
+    glBindVertexArray(skyboxVAO);
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+
+    return skyboxTextureID;
+
 }
