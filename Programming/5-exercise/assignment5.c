@@ -83,9 +83,9 @@ typedef enum {
     ambient = 1,
     diffuse = 2,
     specular = 3,
-} shadingCoefficients;
+} ShadingCoefficients;
 
-#define DELTA 0.2
+#define DELTA 0.1
 
 /* Indices to vertex attributes; in this case positon only */
 enum DataID {
@@ -121,6 +121,7 @@ void ShowControlsInfo();
 void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType);
 
 void CreateShaderProgram();
+
 void createSkyboxShaderProgram();
 
 void createPyramidMesh(Object *object);
@@ -138,7 +139,10 @@ float CalcRotAngle(int time, float duration);
 void InitializePlanets();
 
 void DisplayObjects(Object *objects, int arraySize);
+
 void DisplaySkybox();
+
+void DisplayGUI();
 
 void
 readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO, Vector rgb);
@@ -147,7 +151,7 @@ void Mouse(int button, int state, int x, int y);
 
 void Keyboard(unsigned char key, int x, int y);
 
-void updateShadingCoefficient(shadingCoefficients coefficient, float d_value);
+void updateShadingCoefficient(ShadingCoefficients coefficient, float d_value);
 
 // debug helper function
 void SetupMeshFile(Object *object, Vector rgb);
@@ -269,6 +273,7 @@ void Initialize() {
 
     /* Set background (clear) color to dark olive */
     glClearColor(0.0, 0.01, 0.01, 0.0);
+    glClearColor(.7, .7, .7, 0.0);
 
     /* Enable depth testing */
     glEnable(GL_DEPTH_TEST);
@@ -354,12 +359,65 @@ void Display() {
     /* For each object in the scene */
     DisplayObjects(planets, nbPlanets);
     DisplaySkybox();
+    DisplayGUI();
     /* Swap between front and back buffer */
     glutSwapBuffers();
 }
 
-void DisplaySkybox()
-{
+
+void drawText(const unsigned char *text) {
+
+    glutBitmapString(GLUT_BITMAP_9_BY_15, text);
+}
+
+
+void DisplayGUI() {
+
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+
+    glWindowPos2d(20, winHeight - 20);
+    char text[512];
+
+    sprintf(text, "Ambient [-] %.1f [+]\n"
+                  "Diffuse [-] %.1f [+]\n"
+                  "Specular[-] %.1f [+]\n",
+            planets[earth].ambientFactor,
+            planets[earth].diffuseFactor,
+            planets[earth].specularFactor);
+    drawText(text);
+
+
+    glEnable(GL_LIGHTING);
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_TRUE);
+/*
+
+    Object quad;
+    createQuadMesh(&quad);
+
+    MultiplyMatrix(IdentityMatrix, ViewMatrix, quad.ModelMatrix);
+    quad.ModelMatrix[1] = 0;
+    quad.ModelMatrix[2] = 0;
+    quad.ModelMatrix[4] = 0;
+    quad.ModelMatrix[6] = 0;
+    quad.ModelMatrix[8] = 0;
+    quad.ModelMatrix[9] = 0;
+
+    quad.ModelMatrix[3] = 0;
+    quad.ModelMatrix[7] = 0;
+    quad.ModelMatrix[11] = 0;
+    quad.ModelMatrix[12] = 0;
+    quad.ModelMatrix[13] = 0;
+    quad.ModelMatrix[14] = 0;
+
+
+    DisplayObjects(&quad, 1);
+*/
+};
+
+void DisplaySkybox() {
     // calc view matrix for skybox
     MultiplyMatrix(ViewMatrix, IdentityMatrix, skyboxViewMatrix);
     skyboxViewMatrix[3] = 0;
@@ -396,20 +454,21 @@ void DisplaySkybox()
         fprintf(stderr, "Could not bind uniform view\n");
         exit(-1);
     }
-    glUniformMatrix4fv(view,1, GL_TRUE, skyboxViewMatrix);    //ViewMatrix
+    glUniformMatrix4fv(view, 1, GL_TRUE, skyboxViewMatrix);    //ViewMatrix
 
     GLint projection = glGetUniformLocation(SkyboxShaderProgram, "projection");
     if (projection == -1) {
         fprintf(stderr, "Could not bind uniform projection\n");
         exit(-1);
     }
-    glUniformMatrix4fv(projection,1, GL_TRUE, ProjectionMatrix);
+    glUniformMatrix4fv(projection, 1, GL_TRUE, ProjectionMatrix);
 
     //may needed
     glBindVertexArray(skyboxVAO);
     glDrawArrays(GL_TRIANGLES, 0, 36);
     glDepthFunc(GL_LESS); // set depth function back to default
 }
+
 /**
  * This function creates and adds individual shaders
  */
@@ -493,7 +552,7 @@ void CreateShaderProgram() {
     glUseProgram(ShaderProgram);
 }
 
-void createSkyboxShaderProgram(){
+void createSkyboxShaderProgram() {
 /* Allocate shader object */
     SkyboxShaderProgram = glCreateProgram();
 
@@ -922,13 +981,12 @@ void DisplayObjects(Object *objects, int arraySize) {
  */
 void updateWindowSize(int width, int height) {
     // reshape the window to original intended size
-    glutReshapeWindow( winWidth, winHeight);
+    glutReshapeWindow(winWidth, winHeight);
 }
 
 void SetupTextureFile(Object *object) {
     SetupTexture(&object->TextureID, object->TextureFile);
 }
-
 
 
 /******************************************************************
@@ -1300,6 +1358,8 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
 }
 
 
+GLboolean guiButtonCheck(int x, int y);
+
 /******************************************************************
 *
 * Mouse
@@ -1314,6 +1374,11 @@ void Mouse(int button, int state, int x, int y) {
     printf("mouse pressed with button %d.\n"
            "Mouse State is %d \n"
            "Mouse Position is (%d,%d)\n\n", button, state, x, y);
+
+    if (state == GLUT_DOWN && button == 0) {
+        if (guiButtonCheck(x, y))
+            return;
+    }
 
     //We store the coordinates upon clicking down
     if (state == GLUT_DOWN) {
@@ -1364,11 +1429,32 @@ void Mouse(int button, int state, int x, int y) {
         PositionCamera();
         updateCamera = 0;
     }
-
-
     glutPostRedisplay();
 }
 
+
+GLboolean guiButtonCheck(int x, int y) {
+    printf("gui button check %d, %d\n", x, y);
+    int buttonWidth = 18;
+    int buttonHeight = 9;
+
+    // ShadiingCoefficient, plus/minus, startx, starty
+    int buttons[6][5] = {{ambient,  -1, 97,  9},
+                         {ambient,  1,  168, 9},
+                         {diffuse,  -1, 97,  26},
+                         {diffuse,  1,  168, 26},
+                         {specular, -1, 97,  43},
+                         {specular, 1,  168, 43}};
+
+    for (int i = 0; i < sizeof(buttons); ++i) {
+        if (x >= buttons[i][2] && x <= buttons[i][2] + buttonWidth
+            && y >= buttons[i][3] && y <= buttons[i][3] + buttonHeight) {
+            updateShadingCoefficient(buttons[i][0], DELTA * buttons[i][1]);
+            return GL_TRUE;
+        }
+    }
+    return GL_FALSE;
+}
 
 /******************************************************************
 *
@@ -1382,7 +1468,7 @@ void Mouse(int button, int state, int x, int y) {
 
 void Keyboard(unsigned char key, int x, int y) {
     /* Here we change the rotation axis when a key is pressed */
-    printf("Key [%c] was pressed\n at position (%d,%d)\n\n", key, x, y);
+    //printf("Key [%c] was pressed\n at position (%d,%d)\n\n", key, x, y);
 
 
     float RotationMatrix[16];
@@ -1493,18 +1579,27 @@ void Keyboard(unsigned char key, int x, int y) {
     glutPostRedisplay();
 }
 
-void updateShadingCoefficient(shadingCoefficients coefficient, float d_value) {
+void updateShadingCoefficient(ShadingCoefficients coefficient, float d_value) {
     for (int i = 0; i < nbPlanets; i++) {
         if (i != sun) {
             switch (coefficient) {
                 case ambient:
                     planets[i].ambientFactor += d_value;
+                    if (planets[i].ambientFactor < 0) {
+                        planets[i].ambientFactor = 0;
+                    }
                     break;
                 case diffuse:
                     planets[i].diffuseFactor += d_value;
+                    if (planets[i].diffuseFactor < 0) {
+                        planets[i].diffuseFactor = 0;
+                    }
                     break;
                 case specular:
                     planets[i].specularFactor += d_value;
+                    if (planets[i].specularFactor < 0) {
+                        planets[i].specularFactor = 0;
+                    }
                     break;
             }
         }
@@ -1541,47 +1636,47 @@ void InitializeSkybox() {
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 
     float skyboxVertices[] = {
-            -1.0f,  1.0f, -1.0f,
+            -1.0f, 1.0f, -1.0f,
             -1.0f, -1.0f, -1.0f,
             1.0f, -1.0f, -1.0f,
             1.0f, -1.0f, -1.0f,
-            1.0f,  1.0f, -1.0f,
-            -1.0f,  1.0f, -1.0f,
+            1.0f, 1.0f, -1.0f,
+            -1.0f, 1.0f, -1.0f,
 
-            -1.0f, -1.0f,  1.0f,
+            -1.0f, -1.0f, 1.0f,
             -1.0f, -1.0f, -1.0f,
-            -1.0f,  1.0f, -1.0f,
-            -1.0f,  1.0f, -1.0f,
-            -1.0f,  1.0f,  1.0f,
-            -1.0f, -1.0f,  1.0f,
+            -1.0f, 1.0f, -1.0f,
+            -1.0f, 1.0f, -1.0f,
+            -1.0f, 1.0f, 1.0f,
+            -1.0f, -1.0f, 1.0f,
 
             1.0f, -1.0f, -1.0f,
-            1.0f, -1.0f,  1.0f,
-            1.0f,  1.0f,  1.0f,
-            1.0f,  1.0f,  1.0f,
-            1.0f,  1.0f, -1.0f,
+            1.0f, -1.0f, 1.0f,
+            1.0f, 1.0f, 1.0f,
+            1.0f, 1.0f, 1.0f,
+            1.0f, 1.0f, -1.0f,
             1.0f, -1.0f, -1.0f,
 
-            -1.0f, -1.0f,  1.0f,
-            -1.0f,  1.0f,  1.0f,
-            1.0f,  1.0f,  1.0f,
-            1.0f,  1.0f,  1.0f,
-            1.0f, -1.0f,  1.0f,
-            -1.0f, -1.0f,  1.0f,
+            -1.0f, -1.0f, 1.0f,
+            -1.0f, 1.0f, 1.0f,
+            1.0f, 1.0f, 1.0f,
+            1.0f, 1.0f, 1.0f,
+            1.0f, -1.0f, 1.0f,
+            -1.0f, -1.0f, 1.0f,
 
-            -1.0f,  1.0f, -1.0f,
-            1.0f,  1.0f, -1.0f,
-            1.0f,  1.0f,  1.0f,
-            1.0f,  1.0f,  1.0f,
-            -1.0f,  1.0f,  1.0f,
-            -1.0f,  1.0f, -1.0f,
+            -1.0f, 1.0f, -1.0f,
+            1.0f, 1.0f, -1.0f,
+            1.0f, 1.0f, 1.0f,
+            1.0f, 1.0f, 1.0f,
+            -1.0f, 1.0f, 1.0f,
+            -1.0f, 1.0f, -1.0f,
 
             -1.0f, -1.0f, -1.0f,
-            -1.0f, -1.0f,  1.0f,
+            -1.0f, -1.0f, 1.0f,
             1.0f, -1.0f, -1.0f,
             1.0f, -1.0f, -1.0f,
-            -1.0f, -1.0f,  1.0f,
-            1.0f, -1.0f,  1.0f
+            -1.0f, -1.0f, 1.0f,
+            1.0f, -1.0f, 1.0f
     };
 
 
@@ -1593,7 +1688,7 @@ void InitializeSkybox() {
     glGenVertexArrays(1, &skyboxVAO);
     glBindVertexArray(skyboxVAO);
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
 
     //initialize skybox
     float tmpMatrix[16];
