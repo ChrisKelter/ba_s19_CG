@@ -921,8 +921,8 @@ void DisplayObjects(Object *objects, int arraySize) {
  * @param height Window height in pixel
  */
 void updateWindowSize(int width, int height) {
-    winWidth = width;
-    winHeight = height;
+    // reshape the window to original intended size
+    glutReshapeWindow( winWidth, winHeight);
 }
 
 void SetupTextureFile(Object *object) {
@@ -1345,6 +1345,7 @@ void Mouse(int button, int state, int x, int y) {
                "Difference Y: %f \n\n", diffX, diffY);
 
         CameraPoseChange[4] += diffX;
+        CameraPoseChange[3] += diffY;
     }
 
     if (updateCamera && button == 2 && state == GLUT_UP) {
@@ -1356,6 +1357,7 @@ void Mouse(int button, int state, int x, int y) {
                "Difference Y: %f \n\n", diffX, diffY);
 
         CameraPoseChange[1] -= diffY;
+
     }
 
     if (updateCamera && state == GLUT_UP) {
