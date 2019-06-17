@@ -913,7 +913,7 @@ void DisplayObjects(Object *objects, int arraySize) {
         glBindTexture(GL_TEXTURE_2D, objects[i].TextureID);
 
         /* Activate secound texture unit for normal mapping */
-        glActiveTexture(GL_TEXTURE0);
+        glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, objects[i].NormalTextureID);
 
 
