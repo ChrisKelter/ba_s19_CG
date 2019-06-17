@@ -150,13 +150,16 @@ void DisplaySkybox();
 void DisplayGUI();
 
 void
-readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO, Vector rgb, GLuint *TBO, GLuint *BTBO);
+readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO, Vector rgb,
+             GLuint *TBO, GLuint *BTBO);
 
 void Mouse(int button, int state, int x, int y);
 
 void Keyboard(unsigned char key, int x, int y);
 
 void updateShadingCoefficient(ShadingCoefficients coefficient, float d_value);
+
+void updateSpeedScale(float d_value);
 
 // debug helper function
 void SetupMeshFile(Object *object, Vector rgb);
@@ -171,9 +174,9 @@ void PositionCamera();
 
 Vector getColor(float red, float green, float blue);
 
-void MulitiplyToVector(float* v1, float factor, float* result, int size);
+void MulitiplyToVector(float *v1, float factor, float *result, int size);
 
-void SubtracVector(float* v1, float* v2, float* result, int size);
+void SubtracVector(float *v1, float *v2, float *result, int size);
 
 void InitializeSkybox();
 
@@ -391,10 +394,12 @@ void DisplayGUI() {
 
     sprintf(text, "Ambient [-] %.1f [+]\n"
                   "Diffuse [-] %.1f [+]\n"
-                  "Specular[-] %.1f [+]\n",
+                  "Specular[-] %.1f [+]\n"
+                  "Speed   [-] %.1f [+]",
             planets[earth].ambientFactor,
             planets[earth].diffuseFactor,
-            planets[earth].specularFactor);
+            planets[earth].specularFactor,
+            speedScale);
     drawText(text);
 
 
@@ -440,7 +445,8 @@ void DisplaySkybox() {
     SetScaleMatrix(800, 800, 800, tmp);
     MultiplyMatrix(skyboxViewMatrix, tmp, skyboxViewMatrix);
 
-    glDepthFunc(GL_LEQUAL);  // change depth function so depth test passes when values are equal to depth buffer's content
+    glDepthFunc(
+            GL_LEQUAL);  // change depth function so depth test passes when values are equal to depth buffer's content
     glUseProgram(SkyboxShaderProgram);
 
     /* Bind texture of skybox  */
@@ -635,7 +641,7 @@ void InitializePlanets() {
     int pl = sun;
     planets[pl].meshFile = "models/boo.obj";
     planets[pl].TextureFile = "data/boo.bmp";
-    planets[pl].NormalTextureFile = "data/boo.bmp";
+    planets[pl].NormalTextureFile = "data/boo_normal.bmp";
     planets[pl].meshScale = .5f;
     planets[pl].ambientFactor = 2;
     planets[pl].diffuseFactor = 0;
@@ -648,7 +654,7 @@ void InitializePlanets() {
     planets[pl].meshFile = "models/Earth.obj";
     planets[pl].meshScale = 0.05;
     planets[pl].TextureFile = "data/earth_tex.bmp";
-    planets[pl].NormalTextureFile = "data/earth_tex.bmp";
+    planets[pl].NormalTextureFile = "data/earth_tex_normal.bmp";
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -662,7 +668,7 @@ void InitializePlanets() {
     pl = uranus;
     planets[pl].meshFile = "models/bowserjr.obj";
     planets[pl].TextureFile = "data/bowserjr.bmp";
-    planets[pl].NormalTextureFile = "data/bowserjr.bmp";
+    planets[pl].NormalTextureFile = "data/bowserjr_normal.bmp";
     planets[pl].meshScale = .05;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
@@ -679,7 +685,7 @@ void InitializePlanets() {
     pl = pluto;
     planets[pl].meshFile = "models/benny.obj";
     planets[pl].TextureFile = "data/benny.bmp";
-    planets[pl].NormalTextureFile = "data/benny.bmp";
+    planets[pl].NormalTextureFile = "data/benny_normal.bmp";
     planets[pl].meshScale = 8;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
@@ -697,7 +703,7 @@ void InitializePlanets() {
     planets[pl].meshFile = "models/Earth.obj";
     planets[pl].meshScale = .016;
     planets[pl].TextureFile = "data/sun_tex.bmp";
-    planets[pl].NormalTextureFile = "data/sun_tex.bmp";
+    planets[pl].NormalTextureFile = "data/sun_tex_normal.bmp";
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -942,7 +948,7 @@ void DisplayObjects(Object *objects, int arraySize) {
         glEnableVertexAttribArray(vTagent);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].TBO);
         glVertexAttribPointer(vColor, 3, GL_FLOAT, GL_FALSE, 0, 0);
-        
+
         /* Bind Bitagent buffer */
         glEnableVertexAttribArray(vBitagent);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].BTBO);
@@ -1376,7 +1382,7 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
 
     /* Fill tangent und bitangent buffer data */
     /* for each triangle... */
-    for (i = 0; i < indx; i+=3) {
+    for (i = 0; i < indx; i += 3) {
         int offset3D = i * 9;
         int offset2D = i * 6;
 
@@ -1398,8 +1404,7 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
         float deltaUV2[2];
 
         /* fill arrays v0-v2 and uv0-uv2 */
-        for(int i1 = 0; i1 < 3; i1++)
-        {
+        for (int i1 = 0; i1 < 3; i1++) {
             v0[0] = vertex_buffer_data[offset3D + i1 * 3];
             v1[1] = vertex_buffer_data[offset3D + i1 * 3 + 1];
             v2[2] = vertex_buffer_data[offset3D + i1 * 3 + 2];
@@ -1431,7 +1436,7 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
         MulitiplyToVector(bitangent, r, bitangent, 3);
 
         //save calculated tangent and bitangent in arraybuffer
-        for(int i1 = 0; i1 < 3; i1++) {
+        for (int i1 = 0; i1 < 3; i1++) {
             tangent_buffer_data[offset3D + i1 * 3] = tangent[0];
             tangent_buffer_data[offset3D + i1 * 3 + 1] = tangent[1];
             tangent_buffer_data[offset3D + i1 * 3 + 2] = tangent[2];
@@ -1549,26 +1554,66 @@ void Mouse(int button, int state, int x, int y) {
 
 
 GLboolean guiButtonCheck(int x, int y) {
+
+    typedef enum ButtonActions {
+        ambientPlus, ambientMinus, diffusePlus, diffuseMinus,
+        specularPlus, specularMinus, speedPlus, speedMinus, NOTHING
+    } ButtonAction;
+    ButtonAction action = NOTHING;
     printf("gui button check %d, %d\n", x, y);
     int buttonWidth = 18;
     int buttonHeight = 9;
 
-    // ShadiingCoefficient, plus/minus, startx, starty
-    int buttons[6][5] = {{ambient,  -1, 97,  9},
-                         {ambient,  1,  168, 9},
-                         {diffuse,  -1, 97,  26},
-                         {diffuse,  1,  168, 26},
-                         {specular, -1, 97,  43},
-                         {specular, 1,  168, 43}};
+    // buttonaction, startx, starty
+    int buttons[][3] = {{ambientMinus,  97,  9},
+                        {ambientPlus,   168, 9},
+                        {diffuseMinus,  97,  26},
+                        {diffusePlus,   168, 26},
+                        {specularMinus, 97,  43},
+                        {specularPlus,  168, 43},
+                        {speedMinus,     97,  60},
+                        {speedPlus,    168, 60}};
 
     for (int i = 0; i < sizeof(buttons); ++i) {
-        if (x >= buttons[i][2] && x <= buttons[i][2] + buttonWidth
-            && y >= buttons[i][3] && y <= buttons[i][3] + buttonHeight) {
-            updateShadingCoefficient(buttons[i][0], DELTA * buttons[i][1]);
-            return GL_TRUE;
+        if (x >= buttons[i][1] && x <= buttons[i][1] + buttonWidth
+            && y >= buttons[i][2] && y <= buttons[i][2] + buttonHeight) {
+            action = buttons[i][0];
+            break;
         }
     }
-    return GL_FALSE;
+    printf("action: %d\n", action);
+
+    switch (action) {
+        case ambientPlus:
+            updateShadingCoefficient(ambient, DELTA);
+            break;
+        case ambientMinus:
+            updateShadingCoefficient(ambient, -DELTA);
+            break;
+        case diffusePlus:
+            updateShadingCoefficient(diffuse, DELTA);
+            break;
+        case diffuseMinus:
+            updateShadingCoefficient(diffuse, -DELTA);
+            break;
+        case specularPlus:
+            updateShadingCoefficient(specular, DELTA);
+            break;
+        case specularMinus:
+            updateShadingCoefficient(specular, -DELTA);
+            break;
+        case speedPlus:
+            updateSpeedScale(DELTA);
+            break;
+        case speedMinus:
+            updateSpeedScale(-DELTA);
+            break;
+        case NOTHING:
+        default:
+            return GL_FALSE;
+    }
+
+    return GL_TRUE;
 }
 
 /******************************************************************
@@ -1721,6 +1766,11 @@ void updateShadingCoefficient(ShadingCoefficients coefficient, float d_value) {
     }
 }
 
+
+void updateSpeedScale(float d_value) {
+    speedScale += d_value;
+}
+
 void InitializeSkybox() {
     // right - left - top - bottom - back - front
     char texturenames[6][23] = {"data/skybox/right.bmp", "data/skybox/left.bmp", "data/skybox/top.bmp",
@@ -1812,26 +1862,22 @@ void InitializeSkybox() {
     MultiplyMatrix(skyboxViewMatrix, tmpMatrix, skyboxViewMatrix);
 }
 
-void MulitiplyToVector(float* v1, float factor, float* result, int size)
-{
+void MulitiplyToVector(float *v1, float factor, float *result, int size) {
     float temp[size];
 
-    for(int i = 0; i < size; i++)
-    {
+    for (int i = 0; i < size; i++) {
         temp[i] = v1[i] * factor;
     }
 
-    memcpy(result, temp, size*sizeof(float));
+    memcpy(result, temp, size * sizeof(float));
 }
 
-void SubtracVector(float* v1, float* v2, float* result, int size)
-{
+void SubtracVector(float *v1, float *v2, float *result, int size) {
     float temp[size];
 
-    for(int i = 0; i < size; i++)
-    {
+    for (int i = 0; i < size; i++) {
         temp[i] = v1[i] - v2[i];
     }
 
-    memcpy(result, temp, size*sizeof(float));
+    memcpy(result, temp, size * sizeof(float));
 }
