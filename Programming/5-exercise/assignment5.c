@@ -654,7 +654,7 @@ void InitializePlanets() {
     planets[pl].meshFile = "models/Earth.obj";
     planets[pl].meshScale = 0.05;
     planets[pl].TextureFile = "data/earth_tex.bmp";
-    planets[pl].NormalTextureFile = "data/earth_tex_normal.bmp";
+    planets[pl].NormalTextureFile = "data/earth_tex.bmp";
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
