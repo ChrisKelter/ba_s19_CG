@@ -129,6 +129,8 @@ void CreateShaderProgram();
 
 void createSkyboxShaderProgram();
 
+void createGuiShaderProgram();
+
 void createPyramidMesh(Object *object);
 
 void createCubeMesh(Object *object);
@@ -205,6 +207,8 @@ GLuint ShaderProgram;
 GLuint SkyboxShaderProgram;
 GLuint skyboxVAO, skyboxVBO;
 GLuint skyboxTextureID;
+
+GLuint GuiShaderProgram;
 
 
 /* Matrices for uniform variables in vertex shader */
@@ -299,6 +303,7 @@ void Initialize() {
     /* Setup shaders and shader program */
     CreateShaderProgram();
     createSkyboxShaderProgram();
+    createGuiShaderProgram();
 
     /* Initialize matrices For view and Camera */
     SetIdentityMatrix(ProjectionMatrix);
@@ -369,9 +374,9 @@ void Display() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     /* For each object in the scene */
+    DisplayGUI();
     DisplayObjects(planets, nbPlanets);
     DisplaySkybox();
-    DisplayGUI();
     /* Swap between front and back buffer */
     glutSwapBuffers();
 }
@@ -382,13 +387,57 @@ void drawText(const unsigned char *text) {
     glutBitmapString(GLUT_BITMAP_9_BY_15, text);
 }
 
+unsigned int guiVBO, guiVAO, guiEBO;
+
+void initGui() {
+
+    float vertices[] = {
+            0.5f, 0.5f, 0.0f,  // top right
+            0.5f, -0.5f, 0.0f,  // bottom right
+            -0.5f, -0.5f, 0.0f,  // bottom left
+            -0.5f, 0.5f, 0.0f   // top left
+    };
+    unsigned int indices[] = {  // note that we start from 0!
+            0, 1, 3,  // first Triangle
+            1, 2, 3   // second Triangle
+    };
+
+    glGenVertexArrays(1, &guiVAO);
+    glGenBuffers(1, &guiVBO);
+    glGenBuffers(1, &guiEBO);
+    glBindVertexArray(guiVAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, guiVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, guiEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
+
+    glEnableVertexAttribArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+}
 
 void DisplayGUI() {
+    initGui();
 
-    glDisable(GL_LIGHTING);
-    glDisable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
+    glUseProgram(GuiShaderProgram);
 
+    int ColorUniform = glGetUniformLocation(GuiShaderProgram, "color");
+    int OffsetUniform = glGetUniformLocation(GuiShaderProgram, "offset");
+
+    // Gui Background
+    glUniform4f(ColorUniform, 1, 1, 1, 1);
+    glUniform3f(OffsetUniform, -1.1, 1.3, 0);
+    glBindVertexArray(guiVAO);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+    // Gui Text
+    glUniform4f(ColorUniform, 0,0,0,1);
+    glBindTexture(0, 0);
     glWindowPos2d(20, winHeight - 20);
     char text[512];
 
@@ -401,34 +450,6 @@ void DisplayGUI() {
             planets[earth].specularFactor,
             speedScale);
     drawText(text);
-
-
-    glEnable(GL_LIGHTING);
-    glEnable(GL_DEPTH_TEST);
-    glDepthMask(GL_TRUE);
-/*
-
-    Object quad;
-    createQuadMesh(&quad);
-
-    MultiplyMatrix(IdentityMatrix, ViewMatrix, quad.ModelMatrix);
-    quad.ModelMatrix[1] = 0;
-    quad.ModelMatrix[2] = 0;
-    quad.ModelMatrix[4] = 0;
-    quad.ModelMatrix[6] = 0;
-    quad.ModelMatrix[8] = 0;
-    quad.ModelMatrix[9] = 0;
-
-    quad.ModelMatrix[3] = 0;
-    quad.ModelMatrix[7] = 0;
-    quad.ModelMatrix[11] = 0;
-    quad.ModelMatrix[12] = 0;
-    quad.ModelMatrix[13] = 0;
-    quad.ModelMatrix[14] = 0;
-
-
-    DisplayObjects(&quad, 1);
-*/
 };
 
 void DisplaySkybox() {
@@ -566,6 +587,11 @@ void CreateShaderProgram() {
     /* Put linked shader program into drawing pipeline */
     glUseProgram(ShaderProgram);
 }
+
+
+static const char *GuiVertexShaderString;
+static const char *GuiFragmentShaderString;
+
 
 void createSkyboxShaderProgram() {
 /* Allocate shader object */
@@ -948,7 +974,7 @@ void DisplayObjects(Object *objects, int arraySize) {
         glEnableVertexAttribArray(vTagent);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].TBO);
         glVertexAttribPointer(vTagent, 3, GL_FLOAT, GL_FALSE, 0, 0);
-        
+
         /* Bind Bitagent buffer */
         glEnableVertexAttribArray(vBitagent);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].BTBO);
@@ -1571,8 +1597,8 @@ GLboolean guiButtonCheck(int x, int y) {
                         {diffusePlus,   168, 26},
                         {specularMinus, 97,  43},
                         {specularPlus,  168, 43},
-                        {speedMinus,     97,  60},
-                        {speedPlus,    168, 60}};
+                        {speedMinus,    97,  60},
+                        {speedPlus,     168, 60}};
 
     for (int i = 0; i < sizeof(buttons); ++i) {
         if (x >= buttons[i][1] && x <= buttons[i][1] + buttonWidth
@@ -1634,6 +1660,9 @@ void Keyboard(unsigned char key, int x, int y) {
     float RotationMatrix[16];
 
     switch (key) {
+        case '-':
+            printf("View Matrix:\n");
+            printMatrix(ViewMatrix, 16);
 
         case '0':
             printf("follow sun\n");
@@ -1880,4 +1909,38 @@ void SubtracVector(float *v1, float *v2, float *result, int size) {
     }
 
     memcpy(result, temp, size * sizeof(float));
+}
+
+void createGuiShaderProgram() {
+    GuiShaderProgram = glCreateProgram();
+    GuiVertexShaderString = LoadShader("shaders/gui.vs");
+    GuiFragmentShaderString = LoadShader("shaders/gui.fs");
+
+    AddShader(GuiShaderProgram, GuiVertexShaderString, GL_VERTEX_SHADER);
+    AddShader(GuiShaderProgram, GuiFragmentShaderString, GL_FRAGMENT_SHADER);
+
+    glLinkProgram(GuiShaderProgram);
+
+    GLint Success = 0;
+    GLchar ErrorLog[1024];
+
+    glGetProgramiv(GuiShaderProgram, GL_LINK_STATUS, &Success);
+
+    if (Success == 0) {
+        glGetProgramInfoLog(GuiShaderProgram, sizeof(ErrorLog), NULL, ErrorLog);
+        fprintf(stderr, "Error linking gui shader program: '%s'\n", ErrorLog);
+        exit(1);
+    }
+
+    /* Check if shader program can be executed */
+    glValidateProgram(GuiShaderProgram);
+    glGetProgramiv(GuiShaderProgram, GL_VALIDATE_STATUS, &Success);
+
+    if (!Success) {
+        glGetProgramInfoLog(GuiShaderProgram, sizeof(ErrorLog), NULL, ErrorLog);
+        fprintf(stderr, "Invalid gui shader program: '%s'\n", ErrorLog);
+        exit(1);
+    }
+
+
 }
