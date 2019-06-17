@@ -405,7 +405,6 @@ void initGui() {
     glGenVertexArrays(1, &guiVAO);
     glGenBuffers(1, &guiVBO);
     glGenBuffers(1, &guiEBO);
-    // bind the Vertex Array Object first, then bind and set vertex buffer(s), and then configure vertex attributes(s).
     glBindVertexArray(guiVAO);
 
     glBindBuffer(GL_ARRAY_BUFFER, guiVBO);
@@ -415,33 +414,29 @@ void initGui() {
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
+
     glEnableVertexAttribArray(0);
-
-    // note that this is allowed, the call to glVertexAttribPointer registered VBO as the vertex attribute's bound vertex buffer object so afterwards we can safely unbind
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    // remember: do NOT unbind the EBO while a VAO is active as the bound element buffer object IS stored in the VAO; keep the EBO bound.
-    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-
-    // You can unbind the VAO afterwards so other VAO calls won't accidentally modify this VAO, but this rarely happens. Modifying other
-    // VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
     glBindVertexArray(0);
 
 }
 
 void DisplayGUI() {
     initGui();
+
     glUseProgram(GuiShaderProgram);
 
     int ColorUniform = glGetUniformLocation(GuiShaderProgram, "color");
+    int OffsetUniform = glGetUniformLocation(GuiShaderProgram, "offset");
+
+    // Gui Background
     glUniform4f(ColorUniform, 1, 1, 1, 1);
-
+    glUniform3f(OffsetUniform, -1.1, 1.3, 0);
     glBindVertexArray(guiVAO);
-
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
+    // Gui Text
     glUniform4f(ColorUniform, 0,0,0,1);
-
     glBindTexture(0, 0);
     glWindowPos2d(20, winHeight - 20);
     char text[512];
@@ -455,34 +450,6 @@ void DisplayGUI() {
             planets[earth].specularFactor,
             speedScale);
     drawText(text);
-
-
-    glEnable(GL_LIGHTING);
-    glEnable(GL_DEPTH_TEST);
-    glDepthMask(GL_TRUE);
-/*
-
-    Object quad;
-    createQuadMesh(&quad);
-
-    MultiplyMatrix(IdentityMatrix, ViewMatrix, quad.ModelMatrix);
-    quad.ModelMatrix[1] = 0;
-    quad.ModelMatrix[2] = 0;
-    quad.ModelMatrix[4] = 0;
-    quad.ModelMatrix[6] = 0;
-    quad.ModelMatrix[8] = 0;
-    quad.ModelMatrix[9] = 0;
-
-    quad.ModelMatrix[3] = 0;
-    quad.ModelMatrix[7] = 0;
-    quad.ModelMatrix[11] = 0;
-    quad.ModelMatrix[12] = 0;
-    quad.ModelMatrix[13] = 0;
-    quad.ModelMatrix[14] = 0;
-
-
-    DisplayObjects(&quad, 1);
-*/
 };
 
 void DisplaySkybox() {
