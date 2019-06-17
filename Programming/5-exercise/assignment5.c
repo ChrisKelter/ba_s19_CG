@@ -101,6 +101,12 @@ float LightColor1[] = {1.0, 1.0, 1.0};
 GLuint TextureUniform;
 TextureDataPtr Texture;
 
+/* Variables for texture handling for skybox */
+GLuint SkyBoxTextureUniform;
+TextureDataPtr SkxBoxTexture;
+
+float skyboxViewMatrix[16];
+
 
 /*----------------------------------------------------------------*/
 /* Function Declarations */
@@ -156,7 +162,7 @@ void PositionCamera();
 
 Vector getColor(float red, float green, float blue);
 
-int setupSkybox();
+void InitializeSkybox();
 
 /* Window parameters */
 int winWidth = 1000;
@@ -220,7 +226,7 @@ int main(int argc, char **argv) {
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(winWidth, winHeight);
     //glutInitWindowPosition(200, 100);
-    glutCreateWindow("CG Proseminar - Assignment 4");
+    glutCreateWindow("CG Proseminar - Assignment 5");
 
     /* callback makes sure the program is aware of its window size*/
     glutReshapeFunc(updateWindowSize);
@@ -259,7 +265,7 @@ int main(int argc, char **argv) {
 void Initialize() {
     /* We create all the planets */
     InitializePlanets();
-    setupSkybox();
+    InitializeSkybox();
 
     /* Set background (clear) color to dark olive */
     glClearColor(0.0, 0.01, 0.01, 0.0);
@@ -285,7 +291,7 @@ void Initialize() {
     /* Set projection transform */
     float aspect = (float) winWidth / winHeight;
     float nearPlane = 1.0;
-    float farPlane = 200.0;
+    float farPlane = 3000.0;
     SetPerspectiveMatrix(45.0, aspect, nearPlane, farPlane, ProjectionMatrix);
 
     /* Set viewing transform */
@@ -345,7 +351,6 @@ void Display() {
     /* Clear window; color specified in 'Initialize()' */
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    //glUseProgram(SkyboxShaderProgram);
     /* For each object in the scene */
     DisplayObjects(planets, nbPlanets);
     DisplaySkybox();
@@ -353,42 +358,57 @@ void Display() {
     glutSwapBuffers();
 }
 
-void DisplaySkybox(){
+void DisplaySkybox()
+{
+    // calc view matrix for skybox
+    MultiplyMatrix(ViewMatrix, IdentityMatrix, skyboxViewMatrix);
+    skyboxViewMatrix[3] = 0;
+    skyboxViewMatrix[7] = 0;
+    skyboxViewMatrix[11] = 0;
+    skyboxViewMatrix[12] = 0;
+    skyboxViewMatrix[13] = 0;
+    skyboxViewMatrix[14] = 0;
 
-    glDepthFunc(GL_LEQUAL);
+    float tmp[16];
+    SetScaleMatrix(800, 800, 800, tmp);
+    MultiplyMatrix(skyboxViewMatrix, tmp, skyboxViewMatrix);
+
+    glDepthFunc(GL_LEQUAL);  // change depth function so depth test passes when values are equal to depth buffer's content
     glUseProgram(SkyboxShaderProgram);
 
+    /* Bind texture of skybox  */
+    glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxTextureID);
 
-    GLint skyboxUniform = glGetUniformLocation(SkyboxShaderProgram, "skybox");
-    glUniform1f(skyboxUniform, skyboxVBO);
+    /* activate skybox */
+    glActiveTexture(GL_TEXTURE0);
+
+    /* Get texture uniform handle from fragment shader */
+    SkyBoxTextureUniform = glGetUniformLocation(SkyboxShaderProgram, "skybox");
+    /* Set location of uniform sampler variable */
+    glUniform1i(SkyBoxTextureUniform, 0);
+
+    glEnableVertexAttribArray(vPosition);
+    glBindBuffer(GL_ARRAY_BUFFER, skyboxVBO);
+    glVertexAttribPointer(vPosition, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
     GLint view = glGetUniformLocation(SkyboxShaderProgram, "view");
     if (view == -1) {
         fprintf(stderr, "Could not bind uniform view\n");
         exit(-1);
     }
-    glUniformMatrix4fv(view,1, GL_FALSE, ViewMatrix);
+    glUniformMatrix4fv(view,1, GL_TRUE, skyboxViewMatrix);    //ViewMatrix
 
     GLint projection = glGetUniformLocation(SkyboxShaderProgram, "projection");
     if (projection == -1) {
         fprintf(stderr, "Could not bind uniform projection\n");
         exit(-1);
     }
-    glUniformMatrix4fv(projection,1, GL_FALSE, ProjectionMatrix);
+    glUniformMatrix4fv(projection,1, GL_TRUE, ProjectionMatrix);
 
-    GLint skybox = glGetUniformLocation(SkyboxShaderProgram, "skybox");
-    if (skybox == -1) {
-        fprintf(stderr, "Could not bind uniform skybox\n");
-        exit(-1);
-    }
-    glUniform1i(skybox, skyboxVBO);
-
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxTextureID);
+    //may needed
     glBindVertexArray(skyboxVAO);
     glDrawArrays(GL_TRIANGLES, 0, 36);
-    glDepthMask(GL_TRUE);
+    glDepthFunc(GL_LESS); // set depth function back to default
 }
 /**
  * This function creates and adds individual shaders
@@ -514,9 +534,6 @@ void createSkyboxShaderProgram(){
         fprintf(stderr, "Invalid shader program: '%s'\n", ErrorLog);
         exit(1);
     }
-
-    /* Put linked shader program into drawing pipeline */
-    //glUseProgram(SkyboxShaderProgram);
 }
 
 
@@ -806,7 +823,10 @@ float CalcRotAngle(int time, float duration) {
 }
 
 void DisplayObjects(Object *objects, int arraySize) {
+    glUseProgram(ShaderProgram);
+
     for (int i = 0; i < arraySize; i++) {
+
         /* Activate first (and only) texture unit */
         glActiveTexture(GL_TEXTURE0);
 
@@ -1489,7 +1509,7 @@ void updateShadingCoefficient(shadingCoefficients coefficient, float d_value) {
     }
 }
 
-int setupSkybox() {
+void InitializeSkybox() {
     // right - left - top - bottom - back - front
     char texturenames[6][23] = {"data/skybox/right.bmp", "data/skybox/left.bmp", "data/skybox/top.bmp",
                                 "data/skybox/bottom.bmp", "data/skybox/back.bmp", "data/skybox/front.bmp"};
@@ -1571,9 +1591,11 @@ int setupSkybox() {
     glGenVertexArrays(1, &skyboxVAO);
     glBindVertexArray(skyboxVAO);
     glEnableVertexAttribArray(0);
-
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 
-    return skyboxTextureID;
-
+    //initialize skybox
+    float tmpMatrix[16];
+    SetIdentityMatrix(skyboxViewMatrix);
+    SetScaleMatrix(200, 200, 200, tmpMatrix);
+    MultiplyMatrix(skyboxViewMatrix, tmpMatrix, skyboxViewMatrix);
 }

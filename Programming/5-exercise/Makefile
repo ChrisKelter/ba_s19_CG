@@ -4,7 +4,7 @@ LD = gcc
 OBJ = assignment5.o LoadShader.o LoadTexture.o Matrix.o Vector.o StringExtra.o OBJParser.o List.o
 TARGET = assignment5
 
-CFLAGS = -g -Wall 
+CFLAGS = -g -Wall
 LDLIBS = -lm -lglut -lGLEW -lGL
 INCLUDES = -Isource
 
@@ -22,7 +22,7 @@ $(BUILD_DIR)/%.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDES) -c $^ -o $@
 
 clean:
-	rm -f $(BUILD_DIR)/*.o *.o $(TARGET) 
+	rm -f $(BUILD_DIR)/*.o *.o $(TARGET)
 
 .PHONY: clean
 
