@@ -8,12 +8,16 @@ in float aFactor, sFactor, dFactor;
 in vec2 UVcoords;
 
 uniform sampler2D myTextureSampler;
+uniform sampler2D normalSampler;
 uniform int UseTexture;
 
 out vec4 FragColor;
 
 void main()
 {
+    // normal mapping
+    vec3 normal_1 = normalize((texture(normalSampler, UVcoords).xyz-0.5)*2.0);
+
     // Read color at UVcoords position in the texture
     vec4 TexColor = texture2D(myTextureSampler, UVcoords);
 
@@ -21,11 +25,11 @@ void main()
     vec3 ambientPart = vec3(vColor * aFactor);
 
     // Diffuse term
-    vec3 diffusePart = clamp(dot(normal, lightVector1), 0.0, 1.0)*lColor1;
+    vec3 diffusePart = clamp(dot(normal_1, lightVector1), 0.0, 1.0)*lColor1;
     diffusePart *= vec3(dFactor);
 
     // Specular term
-    vec3 specularPart = pow(clamp(dot(normal, halfVector1),0.0,1.0),5.0 )*lColor1;
+    vec3 specularPart = pow(clamp(dot(normal_1, halfVector1),0.0,1.0),5.0 )*lColor1;
     specularPart *= vec3(sFactor);
 
     // final color is the sum of 3 terms

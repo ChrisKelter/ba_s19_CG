@@ -21,6 +21,8 @@ layout (location = 0) in vec3 Position;
 layout (location = 1) in vec3 Color;
 layout (location = 2) in vec3 Normal;
 layout (location = 3) in vec2 UV;
+layout (location = 4) in vec3 tangent;
+layout (location = 5) in vec3 bitangent;
 
 // Output sent to the fragment Shader
 out vec3 normal, halfVector1;
@@ -30,6 +32,9 @@ out vec2 UVcoords;
 // Main function
 void main()
 {
+    //NORMAL Mapping
+    mat3 tbni = inverse(mat3(tangent, bitangent, Normal));
+
 
     // VECTORS
 
@@ -39,7 +44,7 @@ void main()
             
     // Compute a 4*4 normal matrix
     mat4 normalMatrix = transpose(inverse(modelViewMatrix));
-    normal = normalize((normalMatrix * vec4(normalize(Normal), 1.0)).xyz);
+    normal = normalize(tbni * normalize((normalMatrix * vec4(normalize(Normal), 1.0)).xyz));
 
     vec3 lightPosition1 = (ViewMatrix * vec4(LightPosition1, 1.0)).xyz;
 
@@ -50,10 +55,10 @@ void main()
     vec3 vertexNormalized = normalize(-vertexPositionModelSpace.xyz);
 
     // vertex to lightsource vector (L)
-    lightVector1 = normalize(lightPosition1 - vertexPositionModelSpace.xyz);
+    lightVector1 = normalize(tbni * normalize(lightPosition1 - vertexPositionModelSpace.xyz));
     
     // half vector (H = V + L)
-    halfVector1 = normalize(lightVector1 + vertexNormalized);
+    halfVector1 = normalize(tbni * normalize(lightVector1 + vertexNormalized));
 
 
     // SHADING 
