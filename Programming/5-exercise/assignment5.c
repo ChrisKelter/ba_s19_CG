@@ -882,7 +882,7 @@ void DisplayObjects(Object *objects, int arraySize) {
         /* Bind Tangent buffer */
         glEnableVertexAttribArray(vTagent);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].TBO);
-        glVertexAttribPointer(vColor, 3, GL_FLOAT, GL_FALSE, 0, 0);
+        glVertexAttribPointer(vTagent, 3, GL_FLOAT, GL_FALSE, 0, 0);
         
         /* Bind Bitagent buffer */
         glEnableVertexAttribArray(vBitagent);

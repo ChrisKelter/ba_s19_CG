@@ -29,22 +29,25 @@ out vec3 normal, halfVector1;
 out float aFactor, sFactor, dFactor;
 out vec3 vColor, lightVector1, lColor1;
 out vec2 UVcoords;
+out mat3 TBN;
 // Main function
 void main()
 {
-    //NORMAL Mapping
-    mat3 tbni = inverse(mat3(tangent, bitangent, Normal));
-
-
-    // VECTORS
-
     // Compute modelview matrix
     mat4 modelViewMatrix = ViewMatrix * ModelMatrix;
     mat4 modelViewProjectionMatrix = ProjectionMatrix * modelViewMatrix;
             
     // Compute a 4*4 normal matrix
     mat4 normalMatrix = transpose(inverse(modelViewMatrix));
-    normal = normalize(tbni * normalize((normalMatrix * vec4(normalize(Normal), 1.0)).xyz));
+    normal = normalize((normalMatrix * vec4(normalize(Normal), 1.0)).xyz);
+
+    //NORMAL Mapping
+    vec3 tan = normalize(mat3(normalMatrix) * tangent);
+    vec3 bitan =normalize( mat3(normalMatrix) * bitangent);
+
+    vec3 T = normalize(vec3(ModelMatrix * vec4(normalize(tangent),   0.0)));
+    vec3 B = normalize(vec3(ModelMatrix * vec4(normalize(bitangent), 0.0)));
+    TBN = mat3(T, B, normal);
 
     vec3 lightPosition1 = (ViewMatrix * vec4(LightPosition1, 1.0)).xyz;
 
@@ -55,10 +58,10 @@ void main()
     vec3 vertexNormalized = normalize(-vertexPositionModelSpace.xyz);
 
     // vertex to lightsource vector (L)
-    lightVector1 = normalize(tbni * normalize(lightPosition1 - vertexPositionModelSpace.xyz));
+    lightVector1 = normalize((lightPosition1 - vertexPositionModelSpace.xyz));
     
     // half vector (H = V + L)
-    halfVector1 = normalize(tbni * normalize(lightVector1 + vertexNormalized));
+    halfVector1 = normalize(lightVector1 + vertexNormalized);
 
 
     // SHADING 
@@ -71,5 +74,5 @@ void main()
     UVcoords = UV;
     
 
-    gl_Position = modelViewProjectionMatrix * vec4(Position, 1.0);
+    gl_Position =  (modelViewProjectionMatrix * vec4(Position, 1.0));
 }
