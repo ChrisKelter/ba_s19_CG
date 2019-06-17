@@ -129,6 +129,8 @@ void CreateShaderProgram();
 
 void createSkyboxShaderProgram();
 
+void createGuiShaderProgram();
+
 void createPyramidMesh(Object *object);
 
 void createCubeMesh(Object *object);
@@ -205,6 +207,8 @@ GLuint ShaderProgram;
 GLuint SkyboxShaderProgram;
 GLuint skyboxVAO, skyboxVBO;
 GLuint skyboxTextureID;
+
+GLuint GuiShaderProgram;
 
 
 /* Matrices for uniform variables in vertex shader */
@@ -299,6 +303,7 @@ void Initialize() {
     /* Setup shaders and shader program */
     CreateShaderProgram();
     createSkyboxShaderProgram();
+    createGuiShaderProgram();
 
     /* Initialize matrices For view and Camera */
     SetIdentityMatrix(ProjectionMatrix);
@@ -369,9 +374,9 @@ void Display() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     /* For each object in the scene */
+    DisplayGUI();
     DisplayObjects(planets, nbPlanets);
     DisplaySkybox();
-    DisplayGUI();
     /* Swap between front and back buffer */
     glutSwapBuffers();
 }
@@ -382,13 +387,62 @@ void drawText(const unsigned char *text) {
     glutBitmapString(GLUT_BITMAP_9_BY_15, text);
 }
 
+unsigned int guiVBO, guiVAO, guiEBO;
+
+void initGui() {
+
+    float vertices[] = {
+            0.5f, 0.5f, 0.0f,  // top right
+            0.5f, -0.5f, 0.0f,  // bottom right
+            -0.5f, -0.5f, 0.0f,  // bottom left
+            -0.5f, 0.5f, 0.0f   // top left
+    };
+    unsigned int indices[] = {  // note that we start from 0!
+            0, 1, 3,  // first Triangle
+            1, 2, 3   // second Triangle
+    };
+
+    glGenVertexArrays(1, &guiVAO);
+    glGenBuffers(1, &guiVBO);
+    glGenBuffers(1, &guiEBO);
+    // bind the Vertex Array Object first, then bind and set vertex buffer(s), and then configure vertex attributes(s).
+    glBindVertexArray(guiVAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, guiVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, guiEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
+    glEnableVertexAttribArray(0);
+
+    // note that this is allowed, the call to glVertexAttribPointer registered VBO as the vertex attribute's bound vertex buffer object so afterwards we can safely unbind
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    // remember: do NOT unbind the EBO while a VAO is active as the bound element buffer object IS stored in the VAO; keep the EBO bound.
+    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+
+    // You can unbind the VAO afterwards so other VAO calls won't accidentally modify this VAO, but this rarely happens. Modifying other
+    // VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
+    glBindVertexArray(0);
+
+}
 
 void DisplayGUI() {
+    initGui();
+    glUseProgram(GuiShaderProgram);
 
-    glDisable(GL_LIGHTING);
-    glDisable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
+    int ColorUniform = glGetUniformLocation(GuiShaderProgram, "color");
+    glUniform4f(ColorUniform, 1, 1, 1, 1);
 
+    glBindVertexArray(guiVAO);
+
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+    glUniform4f(ColorUniform, 0,0,0,1);
+
+    glBindTexture(0, 0);
     glWindowPos2d(20, winHeight - 20);
     char text[512];
 
@@ -566,6 +620,11 @@ void CreateShaderProgram() {
     /* Put linked shader program into drawing pipeline */
     glUseProgram(ShaderProgram);
 }
+
+
+static const char *GuiVertexShaderString;
+static const char *GuiFragmentShaderString;
+
 
 void createSkyboxShaderProgram() {
 /* Allocate shader object */
@@ -948,7 +1007,7 @@ void DisplayObjects(Object *objects, int arraySize) {
         glEnableVertexAttribArray(vTagent);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].TBO);
         glVertexAttribPointer(vTagent, 3, GL_FLOAT, GL_FALSE, 0, 0);
-        
+
         /* Bind Bitagent buffer */
         glEnableVertexAttribArray(vBitagent);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].BTBO);
@@ -1571,8 +1630,8 @@ GLboolean guiButtonCheck(int x, int y) {
                         {diffusePlus,   168, 26},
                         {specularMinus, 97,  43},
                         {specularPlus,  168, 43},
-                        {speedMinus,     97,  60},
-                        {speedPlus,    168, 60}};
+                        {speedMinus,    97,  60},
+                        {speedPlus,     168, 60}};
 
     for (int i = 0; i < sizeof(buttons); ++i) {
         if (x >= buttons[i][1] && x <= buttons[i][1] + buttonWidth
@@ -1634,6 +1693,9 @@ void Keyboard(unsigned char key, int x, int y) {
     float RotationMatrix[16];
 
     switch (key) {
+        case '-':
+            printf("View Matrix:\n");
+            printMatrix(ViewMatrix, 16);
 
         case '0':
             printf("follow sun\n");
@@ -1880,4 +1942,38 @@ void SubtracVector(float *v1, float *v2, float *result, int size) {
     }
 
     memcpy(result, temp, size * sizeof(float));
+}
+
+void createGuiShaderProgram() {
+    GuiShaderProgram = glCreateProgram();
+    GuiVertexShaderString = LoadShader("shaders/gui.vs");
+    GuiFragmentShaderString = LoadShader("shaders/gui.fs");
+
+    AddShader(GuiShaderProgram, GuiVertexShaderString, GL_VERTEX_SHADER);
+    AddShader(GuiShaderProgram, GuiFragmentShaderString, GL_FRAGMENT_SHADER);
+
+    glLinkProgram(GuiShaderProgram);
+
+    GLint Success = 0;
+    GLchar ErrorLog[1024];
+
+    glGetProgramiv(GuiShaderProgram, GL_LINK_STATUS, &Success);
+
+    if (Success == 0) {
+        glGetProgramInfoLog(GuiShaderProgram, sizeof(ErrorLog), NULL, ErrorLog);
+        fprintf(stderr, "Error linking gui shader program: '%s'\n", ErrorLog);
+        exit(1);
+    }
+
+    /* Check if shader program can be executed */
+    glValidateProgram(GuiShaderProgram);
+    glGetProgramiv(GuiShaderProgram, GL_VALIDATE_STATUS, &Success);
+
+    if (!Success) {
+        glGetProgramInfoLog(GuiShaderProgram, sizeof(ErrorLog), NULL, ErrorLog);
+        fprintf(stderr, "Invalid gui shader program: '%s'\n", ErrorLog);
+        exit(1);
+    }
+
+
 }
