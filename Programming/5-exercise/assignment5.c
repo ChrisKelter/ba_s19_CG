@@ -30,6 +30,8 @@ typedef struct Object {
     GLuint IBO; // Index Buffer Handle
     GLuint NBO; // normal buffer
     GLuint UVBO; // uv buffer
+    GLuint TBO; //tangent buffer
+    GLuint BTBO; //bitangent buffer
     float ModelMatrix[16];
     float Translate[16];
     float Scale[16];
@@ -65,8 +67,10 @@ typedef struct Object {
 
     /* */
     char *TextureFile;
+    char *NormalTextureFile;
     /* Texture ID */
     GLuint TextureID;
+    GLuint NormalTextureID;
 } Object;
 
 /* Number of objects in the scene */
@@ -89,7 +93,7 @@ typedef enum {
 
 /* Indices to vertex attributes; in this case positon only */
 enum DataID {
-    vPosition = 0, vColor = 1, vNormal = 2, vUV = 3
+    vPosition = 0, vColor = 1, vNormal = 2, vUV = 3, vTagent = 4, vBitagent = 5
 };
 
 /* Light source position */
@@ -99,6 +103,7 @@ float LightColor1[] = {1.0, 1.0, 1.0};
 
 /* Variables for texture handling */
 GLuint TextureUniform;
+GLuint TexutreUniformNormal;
 TextureDataPtr Texture;
 
 /* Variables for texture handling for skybox */
@@ -141,7 +146,7 @@ void DisplayObjects(Object *objects, int arraySize);
 void DisplaySkybox();
 
 void
-readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO, Vector rgb);
+readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO, Vector rgb, GLuint *TBO, GLuint *BTBO);
 
 void Mouse(int button, int state, int x, int y);
 
@@ -161,6 +166,10 @@ void placePlanet(Object *object, int time);
 void PositionCamera();
 
 Vector getColor(float red, float green, float blue);
+
+void MulitiplyToVector(float* v1, float factor, float* result, int size);
+
+void SubtracVector(float* v1, float* v2, float* result, int size);
 
 void InitializeSkybox();
 
@@ -567,6 +576,7 @@ void InitializePlanets() {
     int pl = sun;
     planets[pl].meshFile = "models/boo.obj";
     planets[pl].TextureFile = "data/boo.bmp";
+    planets[pl].NormalTextureFile = "data/boo.bmp";
     planets[pl].meshScale = .5f;
     planets[pl].ambientFactor = 2;
     planets[pl].diffuseFactor = 0;
@@ -579,6 +589,7 @@ void InitializePlanets() {
     planets[pl].meshFile = "models/Earth.obj";
     planets[pl].meshScale = 0.05;
     planets[pl].TextureFile = "data/earth_tex.bmp";
+    planets[pl].NormalTextureFile = "data/earth_tex.bmp";
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -592,6 +603,7 @@ void InitializePlanets() {
     pl = uranus;
     planets[pl].meshFile = "models/bowserjr.obj";
     planets[pl].TextureFile = "data/bowserjr.bmp";
+    planets[pl].NormalTextureFile = "data/bowserjr.bmp";
     planets[pl].meshScale = .05;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
@@ -608,6 +620,7 @@ void InitializePlanets() {
     pl = pluto;
     planets[pl].meshFile = "models/benny.obj";
     planets[pl].TextureFile = "data/benny.bmp";
+    planets[pl].NormalTextureFile = "data/benny.bmp";
     planets[pl].meshScale = 8;
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
@@ -625,6 +638,7 @@ void InitializePlanets() {
     planets[pl].meshFile = "models/Earth.obj";
     planets[pl].meshScale = .016;
     planets[pl].TextureFile = "data/sun_tex.bmp";
+    planets[pl].NormalTextureFile = "data/sun_tex.bmp";
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -833,10 +847,17 @@ void DisplayObjects(Object *objects, int arraySize) {
         /* Bind current texture  */
         glBindTexture(GL_TEXTURE_2D, objects[i].TextureID);
 
+        /* Activate secound texture unit for normal mapping */
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, objects[i].NormalTextureID);
+
+
         /* Get texture uniform handle from fragment shader */
         TextureUniform = glGetUniformLocation(ShaderProgram, "myTextureSampler");
+        TexutreUniformNormal = glGetUniformLocation(ShaderProgram, "normalSampler");
         /* Set location of uniform sampler variable */
         glUniform1i(TextureUniform, 0);
+        glUniform1i(TexutreUniformNormal, 1);
 
         /* Bind buffer with vertex data of currently active object */
         glEnableVertexAttribArray(vPosition);
@@ -857,6 +878,16 @@ void DisplayObjects(Object *objects, int arraySize) {
         glEnableVertexAttribArray(vUV);
         glBindBuffer(GL_ARRAY_BUFFER, objects[i].UVBO);
         glVertexAttribPointer(vUV, 2, GL_FLOAT, GL_FALSE, 0, 0);
+
+        /* Bind Tangent buffer */
+        glEnableVertexAttribArray(vTagent);
+        glBindBuffer(GL_ARRAY_BUFFER, objects[i].TBO);
+        glVertexAttribPointer(vColor, 3, GL_FLOAT, GL_FALSE, 0, 0);
+        
+        /* Bind Bitagent buffer */
+        glEnableVertexAttribArray(vBitagent);
+        glBindBuffer(GL_ARRAY_BUFFER, objects[i].BTBO);
+        glVertexAttribPointer(vBitagent, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
         /* Bind index buffer */
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, objects[i].IBO);
@@ -912,6 +943,8 @@ void DisplayObjects(Object *objects, int arraySize) {
         glDisableVertexAttribArray(vColor);
         glDisableVertexAttribArray(vNormal);
         glDisableVertexAttribArray(vUV);
+        glDisableVertexAttribArray(vTagent);
+        glDisableVertexAttribArray(vBitagent);
     }
 }
 
@@ -927,6 +960,7 @@ void updateWindowSize(int width, int height) {
 
 void SetupTextureFile(Object *object) {
     SetupTexture(&object->TextureID, object->TextureFile);
+    SetupTexture(&object->NormalTextureID, object->NormalTextureFile);
 }
 
 
@@ -1175,7 +1209,7 @@ void createQuadMesh(Object *object) {
  */
 void SetupMeshFile(Object *object, Vector rgb) {
     readMeshFile(object->meshFile, object->meshScale, &object->VBO, &object->CBO, &object->NBO, &object->UVBO,
-                 &object->IBO, rgb);
+                 &object->IBO, rgb, &object->TBO, &object->BTBO);
 }
 
 Vector getColor(float red, float green, float blue) {
@@ -1204,7 +1238,7 @@ Vector getColor(float red, float green, float blue) {
 *******************************************************************/
 
 void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO,
-                  Vector rgb) {
+                  Vector rgb, GLuint *TBO, GLuint *BTBO) {
     int i, j;
 
     /* Structure for loading of OBJ data */
@@ -1224,6 +1258,11 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
     GLfloat *color_buffer_data = (GLfloat *) calloc(indx * 9, sizeof(GLfloat));
     GLfloat *normal_buffer_data = (GLfloat *) calloc(indx * 9, sizeof(GLfloat));
     GLfloat *uv_buffer_data = (GLfloat *) calloc(indx * 6, sizeof(GLfloat));
+
+    GLfloat *tangent_buffer_data = (GLfloat *) calloc(indx * 9, sizeof(GLfloat));
+    GLfloat *bitangent_buffer_data = (GLfloat *) calloc(indx * 9, sizeof(GLfloat));
+
+    /* Normal mapping */
 
     /* for each triangle... */
     for (i = 0; i < indx; i++) {
@@ -1277,6 +1316,74 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
         index_buffer_data[i * 3 + 2] = i * 3 + 2;
     }
 
+    /* Fill tangent und bitangent buffer data */
+    /* for each triangle... */
+    for (i = 0; i < indx; i+=3) {
+        int offset3D = i * 9;
+        int offset2D = i * 6;
+
+        float tangent[3];
+        float bitangent[3];
+
+        float v0[3];
+        float v1[3];
+        float v2[3];
+
+        float uv0[2];
+        float uv1[2];
+        float uv2[2];
+
+        float deltaPos1[3];
+        float deltaPos2[3];
+
+        float deltaUV1[2];
+        float deltaUV2[2];
+
+        /* fill arrays v0-v2 and uv0-uv2 */
+        for(int i1 = 0; i1 < 3; i1++)
+        {
+            v0[0] = vertex_buffer_data[offset3D + i1 * 3];
+            v1[1] = vertex_buffer_data[offset3D + i1 * 3 + 1];
+            v2[2] = vertex_buffer_data[offset3D + i1 * 3 + 2];
+
+            uv0[0] = uv_buffer_data[offset2D + i1 * 2];
+            uv1[1] = uv_buffer_data[offset2D + i1 * 2 + 1];
+        }
+        // Edges of the triangle : position delta
+        SubtracVector(v1, v0, deltaPos1, 3);
+        SubtracVector(v2, v0, deltaPos1, 3);
+
+        // UV delta
+        SubtracVector(uv1, uv0, deltaUV1, 3);
+        SubtracVector(uv2, uv0, deltaUV2, 3);
+
+        /* compute the tangent and the bitangent  */
+        float r = 1.0f / (deltaUV1[0] * deltaUV2[1] - deltaUV1[1] * deltaUV2[0]);
+        float temp_1[3];
+        float temp_2[3];
+
+        MulitiplyToVector(deltaPos1, deltaUV2[1], temp_1, 3);
+        MulitiplyToVector(deltaPos2, deltaUV1[1], temp_2, 3);
+        SubtracVector(temp_1, temp_2, tangent, 3);
+        MulitiplyToVector(tangent, r, tangent, 3);
+
+        MulitiplyToVector(deltaPos2, deltaUV1[0], temp_1, 3);
+        MulitiplyToVector(deltaPos1, deltaUV2[0], temp_2, 3);
+        SubtracVector(temp_1, temp_2, bitangent, 3);
+        MulitiplyToVector(bitangent, r, bitangent, 3);
+
+        //save calculated tangent and bitangent in arraybuffer
+        for(int i1 = 0; i1 < 3; i1++) {
+            tangent_buffer_data[offset3D + i1 * 3] = tangent[0];
+            tangent_buffer_data[offset3D + i1 * 3 + 1] = tangent[1];
+            tangent_buffer_data[offset3D + i1 * 3 + 2] = tangent[2];
+
+            bitangent_buffer_data[offset3D + i1 * 3] = bitangent[0];
+            bitangent_buffer_data[offset3D + i1 * 3 + 1] = bitangent[1];
+            bitangent_buffer_data[offset3D + i1 * 3 + 2] = bitangent[2];
+        }
+    }
+
     /* Create buffer objects and load data into buffers*/
     glGenBuffers(1, VBO);
     glBindBuffer(GL_ARRAY_BUFFER, *VBO);
@@ -1297,6 +1404,14 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
     glGenBuffers(1, IBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, *IBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count * 3 * sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, TBO);
+    glBindBuffer(GL_ARRAY_BUFFER, *TBO);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLfloat), tangent_buffer_data, GL_STATIC_DRAW);
+
+    glGenBuffers(1, BTBO);
+    glBindBuffer(GL_ARRAY_BUFFER, *BTBO);
+    glBufferData(GL_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLfloat), bitangent_buffer_data, GL_STATIC_DRAW);
 }
 
 
@@ -1600,4 +1715,28 @@ void InitializeSkybox() {
     SetIdentityMatrix(skyboxViewMatrix);
     SetScaleMatrix(200, 200, 200, tmpMatrix);
     MultiplyMatrix(skyboxViewMatrix, tmpMatrix, skyboxViewMatrix);
+}
+
+void MulitiplyToVector(float* v1, float factor, float* result, int size)
+{
+    float temp[size];
+
+    for(int i = 0; i < size; i++)
+    {
+        temp[i] = v1[i] * factor;
+    }
+
+    memcpy(result, temp, size*sizeof(float));
+}
+
+void SubtracVector(float* v1, float* v2, float* result, int size)
+{
+    float temp[size];
+
+    for(int i = 0; i < size; i++)
+    {
+        temp[i] = v1[i] - v2[i];
+    }
+
+    memcpy(result, temp, size*sizeof(float));
 }
