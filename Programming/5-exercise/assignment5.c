@@ -123,19 +123,13 @@ void Display();
 
 void ShowControlsInfo();
 
-void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType);
+void AddShader(GLuint shaderProgram, const char *ShaderCode, GLenum ShaderType);
 
 void CreateShaderProgram();
 
 void createSkyboxShaderProgram();
 
 void createGuiShaderProgram();
-
-void createPyramidMesh(Object *object);
-
-void createCubeMesh(Object *object);
-
-void createQuadMesh(Object *object);
 
 void updateWindowSize(int width, int height);
 
@@ -176,11 +170,13 @@ void PositionCamera();
 
 Vector getColor(float red, float green, float blue);
 
-void MulitiplyToVector(float *v1, float factor, float *result, int size);
+void MulitiplyToVector(const float *v1, float factor, float *result, int size);
 
-void SubtracVector(float *v1, float *v2, float *result, int size);
+void SubtracVector(const float *v1, const float *v2, float *result, int size);
 
 void InitializeSkybox();
+
+void drawText(char *text);
 
 /* Window parameters */
 int winWidth = 1000;
@@ -348,8 +344,6 @@ void OnIdle() {
 
     if (delta != 0) {
         for (int i = 0; i < nbPlanets; ++i) {
-            //printf("\n\n--------------------------------\n\n");
-            //printf("Planet Number %d \n", i);
             placePlanet(&planets[i], time);
         }
     }
@@ -382,9 +376,9 @@ void Display() {
 }
 
 
-void drawText(const unsigned char *text) {
+void drawText(char *text) {
 
-    glutBitmapString(GLUT_BITMAP_9_BY_15, text);
+    glutBitmapString(GLUT_BITMAP_9_BY_15, (const unsigned char *)text);
 }
 
 unsigned int guiVBO, guiVAO, guiEBO;
@@ -450,7 +444,7 @@ void DisplayGUI() {
             planets[earth].specularFactor,
             speedScale);
     drawText(text);
-};
+}
 
 void DisplaySkybox() {
     // calc view matrix for skybox
@@ -508,7 +502,7 @@ void DisplaySkybox() {
 /**
  * This function creates and adds individual shaders
  */
-void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType) {
+void AddShader(GLuint shaderProgram, const char *ShaderCode, GLenum ShaderType) {
     /* Create shader object */
     GLuint ShaderObj = glCreateShader(ShaderType);
 
@@ -534,7 +528,7 @@ void AddShader(GLuint ShaderProgram, const char *ShaderCode, GLenum ShaderType) 
     }
 
     /* Associate shader with shader program */
-    glAttachShader(ShaderProgram, ShaderObj);
+    glAttachShader(shaderProgram, ShaderObj);
 }
 
 /**
@@ -745,20 +739,6 @@ void InitializePlanets() {
 * Function to show a quick controls guide at the beginning
 */
 void ShowControlsInfo() {
-    /* Keyboard-Controls are:
-        ^       -> Reset Camera
-        0-4     -> Fix Camera to a planet
-        " "     -> Disable fixed camera
-        w/a/s/d -> Move along X/Y
-        y/x     -> Move along Z         //ugh, pretty unlucky named isn't it?
-        q/e     -> Rotate
-        
-        Mouse-Controls are:
-        LMB     -> Move along X/Y
-        RMB     -> Move along Z
-        MMB     -> Rotate
-     */
-
     printf(
             "^       -> Reset Camera\n"
             "0-4     -> Fix Camera to a planet\n"
@@ -782,20 +762,12 @@ void ShowControlsInfo() {
 * Function to update the camera when the Camera Position has changed. Call it after changes!
 */
 void PositionCamera() {
-
-    //printMatrix(CameraPoseChange, 6);
-    //printf("before:");
-    //printMatrix(ViewMatrix, 16);
-
     float rot[16];
     float tmp[16];
 
     //Translation
     SetTranslation(CameraPoseChange[0], CameraPoseChange[1], CameraPoseChange[2], tmp);
     MultiplyMatrix(ViewMatrix, tmp, ViewMatrix);
-
-    //printf("Translation:\n");
-    //printMatrix(tmp, 16);
 
     // Rotations
     SetRotationX(CameraPoseChange[3], rot);
@@ -804,10 +776,6 @@ void PositionCamera() {
     SetRotationZ(CameraPoseChange[5], tmp);
     MultiplyMatrix(rot, tmp, rot);
     MultiplyMatrix(ViewMatrix, rot, ViewMatrix);
-
-    //printf("after:");
-    //printMatrix(ViewMatrix, 16);
-    //printf("\n-------\n\n");
 
     // reset array
     for (int i = 0; i < 6; ++i) {
@@ -820,7 +788,7 @@ void PositionCamera() {
 */
 void placePlanet(Object *object, int time) {
 
-    float angle;
+    float angle = 0;
     // Translate to position of other Planet
     if (object->rotateAround > 0) {
         MultiplyMatrix(IdentityMatrix, planets[object->rotateAround].PositionMatrix, object->ModelMatrix);
@@ -832,35 +800,22 @@ void placePlanet(Object *object, int time) {
     // Translate to off
     MultiplyMatrix(object->ModelMatrix, object->orbitBaseOffset, object->ModelMatrix);
 
-    //printf("after translation for off center orbit:\n");
-    //printMatrix(object->ModelMatrix, 16);
-
     // 1. Rotation for Orbit
     // 1.1 Rotation around z for inclined orbit
     if (object->inclination != 0) {
         SetRotationZ(object->inclination, object->RotationMatrixAnim);
         MultiplyMatrix(object->ModelMatrix, object->RotationMatrixAnim, object->ModelMatrix);
-
-        //printf("after rot z for inclined orbit:\n");
-        //printMatrix(object->ModelMatrix, 16);
     }
-
 
     // 1.2 Rotation around y axis for orbit
     if (object->orbitDuration != 0) {
         angle = CalcRotAngle(time, object->orbitDuration);
         SetRotationY(angle, object->OrbitMatrixAnim);
         MultiplyMatrix(object->ModelMatrix, object->OrbitMatrixAnim, object->ModelMatrix);
-
-        // printf("after rot y for orbit:\n");
-        // printMatrix(object->ModelMatrix, 16);
     }
 
-
     // 2. Translation for Orbit
-
     if (object->ellipseForm[0] != 0 && object->ellipseForm[1] != 0) {
-        // printf("elliptical orbit\n");
         //Translate distance from center depends on time -> elliptic orbit
         // ellipse formula for distance from center to line
         float distance = (float)
@@ -868,17 +823,12 @@ void placePlanet(Object *object, int time) {
                           + pow(sin(angle * M_PI / 180) / object->ellipseForm[1], 2)));
         SetTranslation(distance, 0, 0, object->Translate);
         MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
-    } else {
-        // printf("normal round orbit\n");
-        // printMatrix(object->Translate, 16);
+    }
+
+    else {
         MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
     }
 
-    //printf("after translation x for for orbit:\n");
-    //printMatrix(object->ModelMatrix, 16);
-
-
-//    MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
     // 3. Save Position
     MultiplyMatrix(object->ModelMatrix, IdentityMatrix, object->PositionMatrix);
 
@@ -888,16 +838,10 @@ void placePlanet(Object *object, int time) {
     if (object->rotationDuration != 0) {
         SetRotationY(CalcRotAngle(time, object->rotationDuration), object->RotationMatrixAnim);
         MultiplyMatrix(object->ModelMatrix, object->RotationMatrixAnim, object->ModelMatrix);
-
-        //printf("after rotation around self:\n");
-        //printMatrix(object->ModelMatrix, 16);
     }
 
     // 5. Scale
     MultiplyMatrix(object->ModelMatrix, object->Scale, object->ModelMatrix);
-
-    //printf("Final Planet Position:\n");
-    //printMatrix(object->ModelMatrix, 16);
 }
 
 
@@ -1107,179 +1051,6 @@ void SetupTexture(GLuint *TextureID, char *filename) {
     glGenerateMipmap(GL_TEXTURE_2D);
 
     /* Note: MIP mapping not visible due to fixed, i.e. static camera */
-}
-
-/**
- * Creates the Mesh and color values for a Rainbow colored pyramid
- * @param object Object whose color buffer, index buffer and vertex buffer will be set
- */
-void createPyramidMesh(Object *object) {
-    GLfloat vertex_buffer_data[] = { /* 5 pyramid vertices XYZ */
-            -1, -1, -1,
-            1, -1, -1,
-            1, -1, 1,
-            -1, -1, 1,
-            0, 1, 0
-    };
-
-    GLfloat color_buffer_data[] = { /* RGB color values for 5 vertices */
-            0, 0, 1,
-            0, 1, 0,
-            1, 0, 0,
-            1, 1, 0,
-            1, 1, 1,
-    };
-
-    GLushort index_buffer_data[] = { /* Indices of 6*2 triangles (6 sides) */
-            0, 1, 2,
-            2, 3, 0,
-            0, 1, 4,
-            1, 2, 4,
-            2, 3, 4,
-            2, 0, 4
-    };
-
-    glGenBuffers(1, &object->VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_buffer_data), vertex_buffer_data, GL_STATIC_DRAW);
-
-    glGenBuffers(1, &object->IBO);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object->IBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
-
-    glGenBuffers(1, &object->CBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->CBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
-}
-
-/**
- * Creates the Mesh and color values for a Rainbow colored cube
- * @param object Object whose color buffer, index buffer and vertex buffer will be set
- */
-void createCubeMesh(Object *object) {
-    GLfloat vertex_buffer_data[] = { /* 8 cube vertices XYZ */
-            -1, -1, 1,
-            1, -1, 1,
-            1, 1, 1,
-            -1, 1, 1,
-            -1, -1, -1,
-            1, -1, -1,
-            1, 1, -1,
-            -1, 1, -1,
-    };
-
-    GLfloat color_buffer_data[] = { /* RGB color values for 8 vertices */
-            0, 0, 1,
-            1, 0, 1,
-            1, 1, 1,
-            0, 1, 1,
-            0, 0, 0,
-            1, 0, 0,
-            1, 1, 0,
-            0, 1, 0,
-    };
-
-    GLushort index_buffer_data[] = { /* Indices of 6*2 triangles (6 sides) */
-            0, 1, 2,
-            2, 3, 0,
-            1, 5, 6,
-            6, 2, 1,
-            7, 6, 5,
-            5, 4, 7,
-            4, 0, 3,
-            3, 7, 4,
-            4, 5, 1,
-            1, 0, 4,
-            3, 2, 6,
-            6, 7, 3,
-    };
-
-    glGenBuffers(1, &object->VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_buffer_data), vertex_buffer_data, GL_STATIC_DRAW);
-
-    glGenBuffers(1, &object->IBO);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object->IBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
-
-    glGenBuffers(1, &object->CBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->CBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
-}
-
-/******************************************************************
-*
-* createQuadMesh
-*
-* This function creates a simple quad mesh
-*
-* Input : VBO = pointer to the Vertex buffer object to fill
-*         CBO = pointer to the Color buffer object to fill
-*         NBO = pointer to the Normal buffer object to fill
-*         UVBO = pointer to the UVcoords buffer object to fill
-*         IBO = pointer to the Index buffer object to fill
-*         rgb = 3D vector containing the color of the object (r=x, g=y, b=z)
-*******************************************************************/
-
-
-void createQuadMesh(Object *object) {
-    Vector rgb;
-    rgb.x = 1.0;
-    rgb.y = 1.0;
-    rgb.z = 1.0;
-
-    GLfloat vertex_buffer_data[] = { /* 8 cube vertices XYZ */
-            -1.0, -1.0, 0.0,
-            1.0, -1.0, 0.0,
-            1.0, 1.0, 0.0,
-            -1.0, 1.0, 0.0,
-    };
-
-    GLfloat color_buffer_data[] = { /* RGB values for 8 vertices */
-            rgb.x, rgb.y, rgb.z,
-            rgb.x, rgb.y, rgb.z,
-            rgb.x, rgb.y, rgb.z,
-            rgb.x, rgb.y, rgb.z,
-    };
-
-    GLfloat normal_buffer_data[] = { /* Normal coords for 8 vertices */
-            0.0, 0.0, -1.0,
-            0.0, 0.0, -1.0,
-            0.0, 0.0, -1.0,
-            0.0, 0.0, -1.0,
-    };
-
-    GLfloat uv_buffer_data[] = { /* UV coords for 8 vertices */
-            0.0, 0.0,
-            1.0, 0.0,
-            1.0, 1.0,
-            0.0, 1.0,
-    };
-
-    GLushort index_buffer_data[] = { /* Indices of 2 triangles */
-            0, 1, 2,
-            2, 3, 0,
-    };
-
-    glGenBuffers(1, &object->VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_buffer_data), vertex_buffer_data, GL_STATIC_DRAW);
-
-    glGenBuffers(1, &object->CBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->CBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
-
-    glGenBuffers(1, &object->NBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->NBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(normal_buffer_data), normal_buffer_data, GL_STATIC_DRAW);
-
-    glGenBuffers(1, &object->UVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, object->UVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(uv_buffer_data), uv_buffer_data, GL_STATIC_DRAW);
-
-    glGenBuffers(1, &object->IBO);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object->IBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
 }
 
 /******************************************************************
@@ -1530,10 +1301,6 @@ GLboolean guiButtonCheck(int x, int y);
 *******************************************************************/
 
 void Mouse(int button, int state, int x, int y) {
-    printf("mouse pressed with button %d.\n"
-           "Mouse State is %d \n"
-           "Mouse Position is (%d,%d)\n\n", button, state, x, y);
-
     if (state == GLUT_DOWN && button == 0) {
         if (guiButtonCheck(x, y))
             return;
@@ -1546,40 +1313,24 @@ void Mouse(int button, int state, int x, int y) {
         updateCamera = 1;
     }
 
+    //calc diff
+    float diffX = (originX - x) * walkspeed * 0.15;
+    float diffY = (originY - y) * walkspeed * 0.15;
+
     //and update according to the difference once up occurs
     if (updateCamera && button == 0 && state == GLUT_UP) {
-
-        //Here we move "towards" and "sideways"
-        float diffX = (originX - x) * walkspeed * 0.25;
-        float diffY = (originY - y) * walkspeed * 0.25;
-
-        printf("Difference X: %f.\n"
-               "Difference Y: %f \n\n", diffX, diffY);
-
         CameraPoseChange[0] += diffX;
         CameraPoseChange[2] += diffY;
     }
 
     if (updateCamera && button == 1 && state == GLUT_UP) {
         //Here we rotate
-        float diffX = (originX - x) * walkspeed * 0.25;
-        float diffY = (originY - y) * walkspeed * 0.25;
-
-        printf("Difference X: %f.\n"
-               "Difference Y: %f \n\n", diffX, diffY);
-
         CameraPoseChange[4] += diffX;
         CameraPoseChange[3] += diffY;
     }
 
     if (updateCamera && button == 2 && state == GLUT_UP) {
         //Here we go up and down
-        float diffX = (originX - x) * walkspeed * 0.15;
-        float diffY = (originY - y) * walkspeed * 0.15;
-
-        printf("Difference X: %f.\n"
-               "Difference Y: %f \n\n", diffX, diffY);
-
         CameraPoseChange[1] -= diffY;
 
     }
@@ -1599,7 +1350,6 @@ GLboolean guiButtonCheck(int x, int y) {
         specularPlus, specularMinus, speedPlus, speedMinus, NOTHING
     } ButtonAction;
     ButtonAction action = NOTHING;
-    printf("gui button check %d, %d\n", x, y);
     int buttonWidth = 18;
     int buttonHeight = 9;
 
@@ -1622,7 +1372,6 @@ GLboolean guiButtonCheck(int x, int y) {
             break;
         }
     }
-    printf("action: %d\n", action);
 
     switch (action) {
         case ambientPlus:
@@ -1669,38 +1418,26 @@ GLboolean guiButtonCheck(int x, int y) {
 
 void Keyboard(unsigned char key, int x, int y) {
     /* Here we change the rotation axis when a key is pressed */
-    printf("Key [%c] was pressed\n at position (%d,%d)\n\n", key, x, y);
-
-
     float RotationMatrix[16];
 
     switch (key) {
-        case '-':
-            printf("View Matrix:\n");
-            printMatrix(ViewMatrix, 16);
-
         case '0':
-            printf("follow sun\n");
             camera_following = sun;
             break;
 
         case '1':
-            printf("follow earth\n");
             camera_following = earth;
             break;
 
         case '2':
-            printf("follow moon\n");
             camera_following = moon;
             break;
 
         case '3':
-            printf("follow uranus\n");
             camera_following = uranus;
             break;
 
         case '4':
-            printf("follow pluto\n");
             camera_following = pluto;
             break;
 
@@ -1805,6 +1542,8 @@ void updateShadingCoefficient(ShadingCoefficients coefficient, float d_value) {
                         planets[i].specularFactor = 0;
                     }
                     break;
+                default:
+                    break;
             }
         }
     }
@@ -1906,7 +1645,7 @@ void InitializeSkybox() {
     MultiplyMatrix(skyboxViewMatrix, tmpMatrix, skyboxViewMatrix);
 }
 
-void MulitiplyToVector(float *v1, float factor, float *result, int size) {
+void MulitiplyToVector(const float *v1, float factor, float *result, int size) {
     float temp[size];
 
     for (int i = 0; i < size; i++) {
@@ -1916,7 +1655,7 @@ void MulitiplyToVector(float *v1, float factor, float *result, int size) {
     memcpy(result, temp, size * sizeof(float));
 }
 
-void SubtracVector(float *v1, float *v2, float *result, int size) {
+void SubtracVector(const float *v1, const float *v2, float *result, int size) {
     float temp[size];
 
     for (int i = 0; i < size; i++) {
