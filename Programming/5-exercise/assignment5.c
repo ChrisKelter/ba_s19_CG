@@ -1613,7 +1613,9 @@ GLboolean guiButtonCheck(int x, int y) {
                         {speedMinus,    97,  60},
                         {speedPlus,     168, 60}};
 
-    for (int i = 0; i < sizeof(buttons); ++i) {
+    int buttoncount = sizeof(buttons)/ sizeof(buttons[0]);
+
+    for (int i = 0; i < buttoncount; ++i) {
         if (x >= buttons[i][1] && x <= buttons[i][1] + buttonWidth
             && y >= buttons[i][2] && y <= buttons[i][2] + buttonHeight) {
             action = buttons[i][0];
