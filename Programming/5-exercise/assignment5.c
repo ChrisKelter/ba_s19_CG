@@ -397,7 +397,7 @@ void initGui() {
             -0.5f, -0.5f, 0.0f,  // bottom left
             -0.5f, 0.5f, 0.0f   // top left
     };
-    unsigned int indices[] = {  // note that we start from 0!
+    unsigned int indices[] = {
             0, 1, 3,  // first Triangle
             1, 2, 3   // second Triangle
     };
@@ -436,7 +436,7 @@ void DisplayGUI() {
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
     // Gui Text
-    glUniform4f(ColorUniform, 0,0,0,1);
+    glUniform4f(ColorUniform, 0, 0, 0, 1);
     glBindTexture(0, 0);
     glWindowPos2d(20, winHeight - 20);
     char text[512];
@@ -672,7 +672,7 @@ void InitializePlanets() {
     planets[pl].ambientFactor = 2;
     planets[pl].diffuseFactor = 0;
     planets[pl].specularFactor = 0;
-    SetupMeshFile(&planets[pl], getColor(.5, .5, .5));
+    SetupMeshFile(&planets[pl], getColor(1,1,1));
     SetupTextureFile(&planets[pl]);
 
     //earth init
@@ -685,7 +685,7 @@ void InitializePlanets() {
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
     SetupTextureFile(&planets[pl]);
-    SetupMeshFile(&planets[pl], getColor(0, 0.5, 1));
+    SetupMeshFile(&planets[pl], getColor(1,1,1));
     SetTranslation(10, 0, 0, planets[pl].Translate);
     planets[pl].orbitDuration = 20000;
     planets[pl].rotationDuration = 2000;
@@ -699,7 +699,7 @@ void InitializePlanets() {
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupMeshFile(&planets[pl], getColor(0.4, 0.5, 0.5));
+    SetupMeshFile(&planets[pl], getColor(1,1,1));
     SetupTextureFile(&planets[pl]);
     planets[pl].orbitDuration = 3000;
     planets[pl].rotationDuration = 750;
@@ -716,7 +716,7 @@ void InitializePlanets() {
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupMeshFile(&planets[pl], getColor(0.2, 0.75, 0.55));
+    SetupMeshFile(&planets[pl], getColor(1,1,1));
     SetupTextureFile(&planets[pl]);
     SetTranslation(30, 0, 0, planets[pl].Translate);
     //SetScaleMatrix(.3, .3, .3, planets[pl].Scale);
@@ -1329,7 +1329,6 @@ Vector getColor(float red, float green, float blue) {
 
 void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO,
                   Vector rgb, GLuint *TBO, GLuint *BTBO) {
-    int i, j;
 
     /* Structure for loading of OBJ data */
     obj_scene_data data;
@@ -1355,12 +1354,12 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
     /* Normal mapping */
 
     /* for each triangle... */
-    for (i = 0; i < indx; i++) {
+    for (int i = 0; i < indx; i++) {
         int offset3D = i * 9;
         int offset2D = i * 6;
 
         /* fill VBO for this triangle (x,y,z coords for 3 vertices = 9 values) */
-        for (j = 0; j < 3; j++) {
+        for (int j = 0; j < 3; j++) {
             /* Index of current vertex */
             int idVert = (GLushort) (*data.face_list[i]).vertex_index[j];
             vertex_buffer_data[offset3D + j * 3] = (GLfloat) (*data.vertex_list[idVert]).e[0] * scale;
@@ -1370,14 +1369,14 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
 
         /* fill Normal buffer for this triangle */
         if ((*data.face_list[i]).normal_index[0] != -1) {
-            for (j = 0; j < 3; j++) {
+            for (int j = 0; j < 3; j++) {
                 int idNorm = (GLushort) (*data.face_list[i]).normal_index[j];
                 normal_buffer_data[offset3D + j * 3] = (GLfloat) (*data.vertex_normal_list[idNorm]).e[0];
                 normal_buffer_data[offset3D + j * 3 + 1] = (GLfloat) (*data.vertex_normal_list[idNorm]).e[1];
                 normal_buffer_data[offset3D + j * 3 + 2] = (GLfloat) (*data.vertex_normal_list[idNorm]).e[2];
             }
         } else {
-            for (j = 0; j < 3; j++) {
+            for (int j = 0; j < 3; j++) {
                 normal_buffer_data[offset3D + j * 3] = vertex_buffer_data[offset3D + j * 3];
                 normal_buffer_data[offset3D + j * 3 + 1] = vertex_buffer_data[offset3D + j * 3 + 1];
                 normal_buffer_data[offset3D + j * 3 + 2] = vertex_buffer_data[offset3D + j * 3 + 2];
@@ -1386,7 +1385,7 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
 
         /* fill UV buffer for this triangle */
         if ((*data.face_list[i]).texture_index[0] != -1) {
-            for (j = 0; j < 3; j++) {
+            for (int j = 0; j < 3; j++) {
                 int idUV = (GLushort) (*data.face_list[i]).texture_index[j];
                 uv_buffer_data[offset2D + j * 2] = (GLfloat) (*data.vertex_texture_list[idUV]).e[0];
                 uv_buffer_data[offset2D + j * 2 + 1] = (GLfloat) (*data.vertex_texture_list[idUV]).e[1];
@@ -1394,7 +1393,7 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
         }
 
         /* fill Color buffer for this triangle */
-        for (j = 0; j < 3; j++) {
+        for (int j = 0; j < 3; j++) {
             color_buffer_data[offset3D + j * 3] = (GLfloat) (rgb.x);
             color_buffer_data[offset3D + j * 3 + 1] = (GLfloat) (rgb.y);
             color_buffer_data[offset3D + j * 3 + 2] = (GLfloat) (rgb.z);
@@ -1408,7 +1407,7 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
 
     /* Fill tangent und bitangent buffer data */
     /* for each triangle... */
-    for (i = 0; i < indx; i += 3) {
+    for (int i = 0; i < indx; i ++) {
         int offset3D = i * 9;
         int offset2D = i * 6;
 
@@ -1430,17 +1429,31 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
         float deltaUV2[2];
 
         /* fill arrays v0-v2 and uv0-uv2 */
-        for (int i1 = 0; i1 < 3; i1++) {
-            v0[0] = vertex_buffer_data[offset3D + i1 * 3];
-            v1[1] = vertex_buffer_data[offset3D + i1 * 3 + 1];
-            v2[2] = vertex_buffer_data[offset3D + i1 * 3 + 2];
+        int i1 = 0;
+        v0[0] = vertex_buffer_data[offset3D + i1 * 3];
+        v0[1] = vertex_buffer_data[offset3D + i1 * 3 + 1];
+        v0[2] = vertex_buffer_data[offset3D + i1 * 3 + 2];
+        uv0[0] = uv_buffer_data[offset2D + i1 * 2];
+        uv0[1] = uv_buffer_data[offset2D + i1 * 2 + 1];
 
-            uv0[0] = uv_buffer_data[offset2D + i1 * 2];
-            uv1[1] = uv_buffer_data[offset2D + i1 * 2 + 1];
-        }
+        i1 = 1;
+
+        v1[0] = vertex_buffer_data[offset3D + i1 * 3];
+        v1[1] = vertex_buffer_data[offset3D + i1 * 3 + 1];
+        v1[2] = vertex_buffer_data[offset3D + i1 * 3 + 2];
+        uv1[0] = uv_buffer_data[offset2D + i1 * 2];
+        uv1[1] = uv_buffer_data[offset2D + i1 * 2 + 1];
+
+        i1 = 2;
+        v2[0] = vertex_buffer_data[offset3D + i1 * 3];
+        v2[1] = vertex_buffer_data[offset3D + i1 * 3 + 1];
+        v2[2] = vertex_buffer_data[offset3D + i1 * 3 + 2];
+        uv2[0] = uv_buffer_data[offset2D + i1 * 2];
+        uv2[1] = uv_buffer_data[offset2D + i1 * 2 + 1];
+
         // Edges of the triangle : position delta
         SubtracVector(v1, v0, deltaPos1, 3);
-        SubtracVector(v2, v0, deltaPos1, 3);
+        SubtracVector(v2, v0, deltaPos2, 3);
 
         // UV delta
         SubtracVector(uv1, uv0, deltaUV1, 3);
@@ -1462,14 +1475,14 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
         MulitiplyToVector(bitangent, r, bitangent, 3);
 
         //save calculated tangent and bitangent in arraybuffer
-        for (int i1 = 0; i1 < 3; i1++) {
-            tangent_buffer_data[offset3D + i1 * 3] = tangent[0];
-            tangent_buffer_data[offset3D + i1 * 3 + 1] = tangent[1];
-            tangent_buffer_data[offset3D + i1 * 3 + 2] = tangent[2];
+        for (int j = 0; j < 3; j++) {
+            tangent_buffer_data[offset3D + j * 3] = tangent[0];
+            tangent_buffer_data[offset3D + j * 3 + 1] = tangent[1];
+            tangent_buffer_data[offset3D + j * 3 + 2] = tangent[2];
 
-            bitangent_buffer_data[offset3D + i1 * 3] = bitangent[0];
-            bitangent_buffer_data[offset3D + i1 * 3 + 1] = bitangent[1];
-            bitangent_buffer_data[offset3D + i1 * 3 + 2] = bitangent[2];
+            bitangent_buffer_data[offset3D + j * 3] = bitangent[0];
+            bitangent_buffer_data[offset3D + j * 3 + 1] = bitangent[1];
+            bitangent_buffer_data[offset3D + j * 3 + 2] = bitangent[2];
         }
     }
 

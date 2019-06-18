@@ -18,7 +18,7 @@ void main()
 {
     // normal mapping
 
-    vec3 normal_1 = texture(normalSampler, UVcoords).rgb;
+    vec3 normal_1 = vec3(texture(normalSampler, UVcoords));
     normal_1 = normalize(normal_1 * 2.0 - 1.0);
     normal_1 = normalize(TBN * normal_1);
 
@@ -33,7 +33,7 @@ void main()
     diffusePart *= vec3(dFactor);
 
     // Specular term
-    vec3 specularPart = pow(clamp(dot(normal, halfVector1),0.0,1.0),5.0 )*lColor1;
+    vec3 specularPart = pow(clamp(dot(normal_1, halfVector1),0.0,1.0),5.0 )*lColor1;
     specularPart *= vec3(sFactor);
 
     // final color is the sum of 3 terms
