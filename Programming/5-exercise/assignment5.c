@@ -386,10 +386,10 @@ unsigned int guiVBO, guiVAO, guiEBO;
 void initGui() {
 
     float vertices[] = {
-            0.5f, 0.5f, 0.0f,  // top right
-            0.5f, -0.5f, 0.0f,  // bottom right
-            -0.5f, -0.5f, 0.0f,  // bottom left
-            -0.5f, 0.5f, 0.0f   // top left
+            1, 1, 0,  // top right
+            1, -1, 0,  // bottom right
+            -1, -1, 0,  // bottom left
+            -1, 1, 0   // top left
     };
     unsigned int indices[] = {
             0, 1, 3,  // first Triangle
@@ -425,7 +425,7 @@ void DisplayGUI() {
 
     // Gui Background
     glUniform4f(ColorUniform, 1, 1, 1, 1);
-    glUniform3f(OffsetUniform, -1.1, 1.3, 0);
+    glUniform3f(OffsetUniform, -1.58, 1.8, 0);
     glBindVertexArray(guiVAO);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
@@ -435,10 +435,10 @@ void DisplayGUI() {
     glWindowPos2d(20, winHeight - 20);
     char text[512];
 
-    sprintf(text, "Ambient [-] %.1f [+]\n"
-                  "Diffuse [-] %.1f [+]\n"
-                  "Specular[-] %.1f [+]\n"
-                  "Speed   [-] %.1f [+]",
+    sprintf(text, "Ambient [-] %4.1f [+]\n"
+                  "Diffuse [-] %4.1f [+]\n"
+                  "Specular[-] %4.1f [+]\n"
+                  "Speed   [-] % 4.1f [+]",
             planets[earth].ambientFactor,
             planets[earth].diffuseFactor,
             planets[earth].specularFactor,
@@ -767,7 +767,7 @@ void PositionCamera() {
 
     //Translation
     SetTranslation(CameraPoseChange[0], CameraPoseChange[1], CameraPoseChange[2], tmp);
-    MultiplyMatrix(ViewMatrix, tmp, ViewMatrix);
+    MultiplyMatrix(tmp, ViewMatrix, ViewMatrix);
 
     // Rotations
     SetRotationX(CameraPoseChange[3], rot);
