@@ -99,7 +99,7 @@ enum DataID {
 /* Light source position */
 float LightPosition1[] = {0.0, 0.0, 0.0};    //10.0, 5.0, 5.0
 /* light color */
-float LightColor1[] = {1.0, 0.0, 0.0};
+float LightColor1[] = {1.0, 1.0, 0.0};
 
 /* Variables for texture handling */
 GLuint TextureUniform;
@@ -137,6 +137,8 @@ void SetupTexture(GLuint *TextureID, char *filename);
 
 float CalcRotAngle(int time, float duration);
 
+void lookAt(Vector target);
+
 void InitializePlanets();
 
 void DisplayObjects(Object *objects, int arraySize);
@@ -144,6 +146,8 @@ void DisplayObjects(Object *objects, int arraySize);
 void DisplaySkybox();
 
 void DisplayGUI();
+
+GLboolean guiButtonCheck(int x, int y);
 
 void
 readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint *NBO, GLuint *UVBO, GLuint *IBO, Vector rgb,
@@ -172,7 +176,7 @@ Vector getColor(float red, float green, float blue);
 
 void MulitiplyToVector(const float *v1, float factor, float *result, int size);
 
-void SubtracVector(const float *v1, const float *v2, float *result, int size);
+void SubtractVector(const float *v1, const float *v2, float *result, int size);
 
 void InitializeSkybox();
 
@@ -350,11 +354,49 @@ void OnIdle() {
 
     /* camera positioning*/
     if (camera_following > -1 && camera_following < nbPlanets) {
-        //printf("camera follow not implemented\n");
+        float tmp[16];
+
+        // get position of planet to follow
+        MultiplyMatrix(IdentityMatrix, planets[camera_following].PositionMatrix, tmp);
+
+        // Camera Position to Planet
+        SetTranslation(-tmp[3], -tmp[7], -tmp[11], tmp);
+        MultiplyMatrix(IdentityMatrix, tmp, ViewMatrix);
+
+        // Look into sun direction
+        float lookTarget[16];
+        MultiplyMatrix(IdentityMatrix, planets[sun].PositionMatrix, lookTarget);
+        Vector targetPos = {lookTarget[3],
+                            lookTarget[7],
+                            lookTarget[11]};
+        lookAt(targetPos);
+
+        // move camera up and out for a better view
+        SetTranslation(0, -14, -50, tmp);
+        MultiplyMatrix(tmp, ViewMatrix, ViewMatrix);
     }
 
     /* Issue display refresh */
     glutPostRedisplay();
+}
+
+/**
+ * The camera rotates in y-axis to look into the direction of target
+ * @param target
+ */
+void lookAt(Vector target) {
+
+    Vector cam = {ViewMatrix[3], ViewMatrix[7], ViewMatrix[11]};
+
+    float dx = cam.x - target.x;
+    float dz = cam.z - target.z;
+    float rot[16];
+
+    // Rotation around y-axis
+    float angle_y = atan2f(dz, dx) * 180 / M_PI;
+    angle_y += 90;
+    SetRotationY(angle_y, rot);
+    MultiplyMatrix(rot, ViewMatrix, ViewMatrix);
 }
 
 /**
@@ -378,7 +420,7 @@ void Display() {
 
 void drawText(char *text) {
 
-    glutBitmapString(GLUT_BITMAP_9_BY_15, (const unsigned char *)text);
+    glutBitmapString(GLUT_BITMAP_9_BY_15, (const unsigned char *) text);
 }
 
 unsigned int guiVBO, guiVAO, guiEBO;
@@ -666,7 +708,7 @@ void InitializePlanets() {
     planets[pl].ambientFactor = 1;
     planets[pl].diffuseFactor = 0;
     planets[pl].specularFactor = 0;
-    SetupMeshFile(&planets[pl], getColor(1,1,1));
+    SetupMeshFile(&planets[pl], getColor(LightColor1[0], LightColor1[1], LightColor1[2]));
     SetupTextureFile(&planets[pl]);
 
     //earth init
@@ -679,7 +721,7 @@ void InitializePlanets() {
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
     SetupTextureFile(&planets[pl]);
-    SetupMeshFile(&planets[pl], getColor(1,1,1));
+    SetupMeshFile(&planets[pl], getColor(1, 1, 1));
     SetTranslation(10, 0, 0, planets[pl].Translate);
     planets[pl].orbitDuration = 20000;
     planets[pl].rotationDuration = 2000;
@@ -693,7 +735,7 @@ void InitializePlanets() {
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupMeshFile(&planets[pl], getColor(1,1,1));
+    SetupMeshFile(&planets[pl], getColor(1, 1, 1));
     SetupTextureFile(&planets[pl]);
     planets[pl].orbitDuration = 3000;
     planets[pl].rotationDuration = 750;
@@ -710,7 +752,7 @@ void InitializePlanets() {
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
-    SetupMeshFile(&planets[pl], getColor(1,1,1));
+    SetupMeshFile(&planets[pl], getColor(1, 1, 1));
     SetupTextureFile(&planets[pl]);
     SetTranslation(30, 0, 0, planets[pl].Translate);
     //SetScaleMatrix(.3, .3, .3, planets[pl].Scale);
@@ -740,8 +782,8 @@ void InitializePlanets() {
 */
 void ShowControlsInfo() {
     printf(
-            "^       -> Reset Camera\n"
-            "0-4     -> Fix Camera to a planet\n"
+            "^       -> Reset Camera to center of sun\n"
+            "0-4     -> Follow a planet with camera\n"
             "' '     -> Disable fixed camera\n"
             "w/a/s/d -> Move along X/Y\n"
             "y/x     -> Move along Z\n"
@@ -823,9 +865,7 @@ void placePlanet(Object *object, int time) {
                           + pow(sin(angle * M_PI / 180) / object->ellipseForm[1], 2)));
         SetTranslation(distance, 0, 0, object->Translate);
         MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
-    }
-
-    else {
+    } else {
         MultiplyMatrix(object->ModelMatrix, object->Translate, object->ModelMatrix);
     }
 
@@ -1178,7 +1218,7 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
 
     /* Fill tangent und bitangent buffer data */
     /* for each triangle... */
-    for (int i = 0; i < indx; i ++) {
+    for (int i = 0; i < indx; i++) {
         int offset3D = i * 9;
         int offset2D = i * 6;
 
@@ -1223,12 +1263,12 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
         uv2[1] = uv_buffer_data[offset2D + i1 * 2 + 1];
 
         // Edges of the triangle : position delta
-        SubtracVector(v1, v0, deltaPos1, 3);
-        SubtracVector(v2, v0, deltaPos2, 3);
+        SubtractVector(v1, v0, deltaPos1, 3);
+        SubtractVector(v2, v0, deltaPos2, 3);
 
         // UV delta
-        SubtracVector(uv1, uv0, deltaUV1, 3);
-        SubtracVector(uv2, uv0, deltaUV2, 3);
+        SubtractVector(uv1, uv0, deltaUV1, 3);
+        SubtractVector(uv2, uv0, deltaUV2, 3);
 
         /* compute the tangent and the bitangent  */
         float r = 1.0f / (deltaUV1[0] * deltaUV2[1] - deltaUV1[1] * deltaUV2[0]);
@@ -1237,12 +1277,12 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
 
         MulitiplyToVector(deltaPos1, deltaUV2[1], temp_1, 3);
         MulitiplyToVector(deltaPos2, deltaUV1[1], temp_2, 3);
-        SubtracVector(temp_1, temp_2, tangent, 3);
+        SubtractVector(temp_1, temp_2, tangent, 3);
         MulitiplyToVector(tangent, r, tangent, 3);
 
         MulitiplyToVector(deltaPos2, deltaUV1[0], temp_1, 3);
         MulitiplyToVector(deltaPos1, deltaUV2[0], temp_2, 3);
-        SubtracVector(temp_1, temp_2, bitangent, 3);
+        SubtractVector(temp_1, temp_2, bitangent, 3);
         MulitiplyToVector(bitangent, r, bitangent, 3);
 
         //save calculated tangent and bitangent in arraybuffer
@@ -1276,7 +1316,8 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
 
     glGenBuffers(1, IBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, *IBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count * 3 * sizeof(GLushort), index_buffer_data, GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.face_count * 3 * sizeof(GLushort), index_buffer_data,
+                 GL_STATIC_DRAW);
 
     glGenBuffers(1, TBO);
     glBindBuffer(GL_ARRAY_BUFFER, *TBO);
@@ -1286,9 +1327,6 @@ void readMeshFile(char *filename, float scale, GLuint *VBO, GLuint *CBO, GLuint 
     glBindBuffer(GL_ARRAY_BUFFER, *BTBO);
     glBufferData(GL_ARRAY_BUFFER, data.face_count * 9 * sizeof(GLfloat), bitangent_buffer_data, GL_STATIC_DRAW);
 }
-
-
-GLboolean guiButtonCheck(int x, int y);
 
 /******************************************************************
 *
@@ -1353,17 +1391,19 @@ GLboolean guiButtonCheck(int x, int y) {
     int buttonWidth = 18;
     int buttonHeight = 9;
 
+    printf("clicked on x:%d, y: %d\n", x, y);
+
     // buttonaction, startx, starty
     int buttons[][3] = {{ambientMinus,  97,  9},
-                        {ambientPlus,   168, 9},
+                        {ambientPlus,   178, 9},
                         {diffuseMinus,  97,  26},
-                        {diffusePlus,   168, 26},
+                        {diffusePlus,   178, 26},
                         {specularMinus, 97,  43},
-                        {specularPlus,  168, 43},
+                        {specularPlus,  178, 43},
                         {speedMinus,    97,  60},
-                        {speedPlus,     168, 60}};
+                        {speedPlus,     178, 60}};
 
-    int buttoncount = sizeof(buttons)/ sizeof(buttons[0]);
+    int buttoncount = sizeof(buttons) / sizeof(buttons[0]);
 
     for (int i = 0; i < buttoncount; ++i) {
         if (x >= buttons[i][1] && x <= buttons[i][1] + buttonWidth
@@ -1655,7 +1695,7 @@ void MulitiplyToVector(const float *v1, float factor, float *result, int size) {
     memcpy(result, temp, size * sizeof(float));
 }
 
-void SubtracVector(const float *v1, const float *v2, float *result, int size) {
+void SubtractVector(const float *v1, const float *v2, float *result, int size) {
     float temp[size];
 
     for (int i = 0; i < size; i++) {
@@ -1698,3 +1738,4 @@ void createGuiShaderProgram() {
 
 
 }
+
