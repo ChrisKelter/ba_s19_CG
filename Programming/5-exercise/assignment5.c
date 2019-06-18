@@ -663,7 +663,7 @@ void InitializePlanets() {
     planets[pl].TextureFile = "data/boo.bmp";
     planets[pl].NormalTextureFile = "data/boo_normal.bmp";
     planets[pl].meshScale = .5f;
-    planets[pl].ambientFactor = 2;
+    planets[pl].ambientFactor = 1;
     planets[pl].diffuseFactor = 0;
     planets[pl].specularFactor = 0;
     SetupMeshFile(&planets[pl], getColor(1,1,1));
@@ -673,8 +673,8 @@ void InitializePlanets() {
     pl = earth;
     planets[pl].meshFile = "models/Earth.obj";
     planets[pl].meshScale = 0.05;
-    planets[pl].TextureFile = "data/151.bmp";
-    planets[pl].NormalTextureFile = "data/151_norm.bmp";
+    planets[pl].TextureFile = "data/163.bmp";
+    planets[pl].NormalTextureFile = "data/163_normal.bmp";
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
@@ -722,8 +722,8 @@ void InitializePlanets() {
     pl = moon;
     planets[pl].meshFile = "models/Earth.obj";
     planets[pl].meshScale = .016;
-    planets[pl].TextureFile = "data/sun_tex.bmp";
-    planets[pl].NormalTextureFile = "data/sun_tex_normal.bmp";
+    planets[pl].TextureFile = "data/151.bmp";
+    planets[pl].NormalTextureFile = "data/151_normal.bmp";
     planets[pl].ambientFactor = 0.2;
     planets[pl].diffuseFactor = 0.8;
     planets[pl].specularFactor = 0.8;
