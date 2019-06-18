@@ -99,7 +99,7 @@ enum DataID {
 /* Light source position */
 float LightPosition1[] = {0.0, 0.0, 0.0};    //10.0, 5.0, 5.0
 /* light color */
-float LightColor1[] = {1.0, 1.0, 1.0};
+float LightColor1[] = {1.0, 0.0, 0.0};
 
 /* Variables for texture handling */
 GLuint TextureUniform;
@@ -1667,7 +1667,7 @@ GLboolean guiButtonCheck(int x, int y) {
 
 void Keyboard(unsigned char key, int x, int y) {
     /* Here we change the rotation axis when a key is pressed */
-    //printf("Key [%c] was pressed\n at position (%d,%d)\n\n", key, x, y);
+    printf("Key [%c] was pressed\n at position (%d,%d)\n\n", key, x, y);
 
 
     float RotationMatrix[16];

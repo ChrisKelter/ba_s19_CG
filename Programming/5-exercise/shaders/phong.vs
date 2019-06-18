@@ -47,18 +47,18 @@ void main()
 
     vec3 T = normalize(vec3(ModelMatrix * vec4(normalize(tangent),   0.0)));
     vec3 B = normalize(vec3(ModelMatrix * vec4(normalize(bitangent), 0.0)));
-    TBN = mat3(T, B, normal);
+    TBN = transpose(mat3(T, B, normal));
 
-    vec3 lightPosition1 = (ViewMatrix * vec4(LightPosition1, 1.0)).xyz;
+    vec3 lightPosition1 = TBN * (ViewMatrix * vec4(LightPosition1, 1.0)).xyz;
 
     // Compute vertex position in Model space
-    vec4 vertexPositionModelSpace = modelViewMatrix * vec4(Position,1.0);
+    vec4 vertexPositionModelSpace =  modelViewMatrix * vec4(Position,1.0);
 
     // vertex to eye vector (V)
-    vec3 vertexNormalized = normalize(-vertexPositionModelSpace.xyz);
+    vec3 vertexNormalized = TBN * normalize(-vertexPositionModelSpace.xyz);
 
     // vertex to lightsource vector (L)
-    lightVector1 = normalize((lightPosition1 - vertexPositionModelSpace.xyz));
+    lightVector1 = normalize((lightPosition1 - TBN*vertexPositionModelSpace.xyz));
     
     // half vector (H = V + L)
     halfVector1 = normalize(lightVector1 + vertexNormalized);

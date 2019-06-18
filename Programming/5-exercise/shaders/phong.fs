@@ -20,7 +20,8 @@ void main()
 
     vec3 normal_1 = vec3(texture(normalSampler, UVcoords));
     normal_1 = normalize(normal_1 * 2.0 - 1.0);
-    normal_1 = normalize(TBN * normal_1);
+
+    // normal_1 = normalize(TBN * normal_1);
 
     // Read color at UVcoords position in the texture
     vec4 TexColor = texture2D(myTextureSampler, UVcoords);
