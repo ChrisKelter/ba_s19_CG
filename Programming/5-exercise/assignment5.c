@@ -73,15 +73,22 @@ typedef struct Object {
     GLuint NormalTextureID;
 } Object;
 
-/* Number of objects in the scene */
 
-enum planetNames {
-    sun = 0,
-    earth = 1,
-    pluto = 2,
-    uranus = 3,
-    moon = 4,
-};
+/* Define the Planets, nbPlanets gives amount of planets */
+typedef enum {
+    sun,
+    earth,
+    moon,
+    pluto,
+    uranus,
+    plutomoon,
+    plutomoon2,
+    submarine,
+    exo,
+    nbPlanets,
+} planetNames;
+
+Object planets[nbPlanets];
 
 typedef enum {
     ambient = 1,
@@ -99,7 +106,7 @@ enum DataID {
 /* Light source position */
 float LightPosition1[] = {0.0, 0.0, 0.0};    //10.0, 5.0, 5.0
 /* light color */
-float LightColor1[] = {1.0, 1.0, 0.0};
+float LightColor1[] = {1.0, 1.0, 1.0};
 
 /* Variables for texture handling */
 GLuint TextureUniform;
@@ -182,6 +189,10 @@ void InitializeSkybox();
 
 void drawText(char *text);
 
+void initPlanet(Object planet, char *meshFile, double meshScale, Vector baseColor, char *textureFile,
+                char *normalTextureFile, double ambientFactor, double diffuseFactor, double specularFactor,
+                int xTranslation, planetNames rotateAround, int orbitDuration);
+
 /* Window parameters */
 int winWidth = 1000;
 int winHeight = 800;
@@ -189,10 +200,6 @@ int winHeight = 800;
 /* Flag for starting/stopping animation */
 GLboolean anim = GL_TRUE;
 float speedScale = .3;
-
-/* Define the number of Planets */
-#define nbPlanets 5
-Object planets[nbPlanets];
 
 
 /* Strings for loading and storing shader code */
@@ -699,82 +706,144 @@ void InitializePlanets() {
 
     //And initialize the values
 
+    Object *planet;
     //sun init
-    int pl = sun;
-    planets[pl].meshFile = "models/boo.obj";
-    planets[pl].TextureFile = "data/boo.bmp";
-    planets[pl].NormalTextureFile = "data/boo_normal.bmp";
-    planets[pl].meshScale = .5f;
-    planets[pl].ambientFactor = 1;
-    planets[pl].diffuseFactor = 0;
-    planets[pl].specularFactor = 0;
-    SetupMeshFile(&planets[pl], getColor(LightColor1[0], LightColor1[1], LightColor1[2]));
-    SetupTextureFile(&planets[pl]);
+    planet = &planets[sun];
+    planet->meshFile = "models/boo.obj";
+    planet->TextureFile = "data/boo.bmp";
+    planet->NormalTextureFile = "data/boo_normal.bmp";
+    planet->meshScale = .5f;
+    planet->ambientFactor = 1;
+    planet->diffuseFactor = 0;
+    planet->specularFactor = 0;
+    SetupMeshFile(planet, getColor(LightColor1[0], LightColor1[1], LightColor1[2]));
+    SetupTextureFile(planet);
 
     //earth init
-    pl = earth;
-    planets[pl].meshFile = "models/Earth.obj";
-    planets[pl].meshScale = 0.05;
-    planets[pl].TextureFile = "data/163.bmp";
-    planets[pl].NormalTextureFile = "data/163_normal.bmp";
-    planets[pl].ambientFactor = 0.2;
-    planets[pl].diffuseFactor = 0.8;
-    planets[pl].specularFactor = 0.8;
-    SetupTextureFile(&planets[pl]);
-    SetupMeshFile(&planets[pl], getColor(1, 1, 1));
-    SetTranslation(10, 0, 0, planets[pl].Translate);
-    planets[pl].orbitDuration = 20000;
-    planets[pl].rotationDuration = 2000;
-
-    //uranus init
-    pl = uranus;
-    planets[pl].meshFile = "models/bowserjr.obj";
-    planets[pl].TextureFile = "data/bowserjr.bmp";
-    planets[pl].NormalTextureFile = "data/bowserjr_normal.bmp";
-    planets[pl].meshScale = .05;
-    planets[pl].ambientFactor = 0.2;
-    planets[pl].diffuseFactor = 0.8;
-    planets[pl].specularFactor = 0.8;
-    SetupMeshFile(&planets[pl], getColor(1, 1, 1));
-    SetupTextureFile(&planets[pl]);
-    planets[pl].orbitDuration = 3000;
-    planets[pl].rotationDuration = 750;
-    SetTranslation(10, 0, 0, planets[pl].orbitBaseOffset);
-    planets[pl].ellipseForm[0] = 30; //a
-    planets[pl].ellipseForm[1] = 20; //b
-
-    //pluto init
-    pl = pluto;
-    planets[pl].meshFile = "models/benny.obj";
-    planets[pl].TextureFile = "data/benny.bmp";
-    planets[pl].NormalTextureFile = "data/benny_normal.bmp";
-    planets[pl].meshScale = 8;
-    planets[pl].ambientFactor = 0.2;
-    planets[pl].diffuseFactor = 0.8;
-    planets[pl].specularFactor = 0.8;
-    SetupMeshFile(&planets[pl], getColor(1, 1, 1));
-    SetupTextureFile(&planets[pl]);
-    SetTranslation(30, 0, 0, planets[pl].Translate);
-    //SetScaleMatrix(.3, .3, .3, planets[pl].Scale);
-    planets[pl].orbitDuration = 10000;
-    planets[pl].rotationDuration = 350;
-    planets[pl].inclination = 45;
+    planet = &planets[earth];
+    planet->meshFile = "models/Earth.obj";
+    planet->meshScale = 0.05;
+    planet->TextureFile = "data/163.bmp";
+    planet->NormalTextureFile = "data/163_norm.bmp";
+    planet->ambientFactor = 0.2;
+    planet->diffuseFactor = 0.8;
+    planet->specularFactor = 0.8;
+    SetupTextureFile(planet);
+    SetupMeshFile(planet, getColor(1, 1, 1));
+    SetTranslation(20, 0, 0, planet->Translate);
+    planet->orbitDuration = 20000;
+    planet->rotationDuration = 2000;
 
     // moon init
-    pl = moon;
-    planets[pl].meshFile = "models/Earth.obj";
-    planets[pl].meshScale = .016;
-    planets[pl].TextureFile = "data/151.bmp";
-    planets[pl].NormalTextureFile = "data/151_normal.bmp";
-    planets[pl].ambientFactor = 0.2;
-    planets[pl].diffuseFactor = 0.8;
-    planets[pl].specularFactor = 0.8;
-    SetupTextureFile(&planets[pl]);
-    SetupMeshFile(&planets[pl], getColor(1, 1, 1));
-    SetTranslation(5, 0, 0, planets[pl].Translate);
-    //SetScaleMatrix(1, 1, 1, planets[pl].Scale);
-    planets[pl].orbitDuration = 3000;
-    planets[pl].rotateAround = earth;
+    planet = &planets[moon];
+    planet->meshFile = "models/Earth.obj";
+    planet->meshScale = .016;
+    planet->TextureFile = "data/151.bmp";
+    planet->NormalTextureFile = "data/151_norm.bmp";
+    planet->ambientFactor = 0.2;
+    planet->diffuseFactor = 0.8;
+    planet->specularFactor = 0.8;
+    SetupTextureFile(planet);
+    SetupMeshFile(planet, getColor(1, 1, 1));
+    SetTranslation(5, 0, 0, planet->Translate);
+    planet->orbitDuration = 3000;
+    planet->rotateAround = earth;
+
+    //uranus init
+    planet = &planets[uranus];
+    planet->meshFile = "models/Earth.obj";
+    planet->TextureFile = "data/165.bmp";
+    planet->NormalTextureFile = "data/165_norm.bmp";
+    planet->meshScale = .08;
+    planet->ambientFactor = 0.2;
+    planet->diffuseFactor = 0.8;
+    planet->specularFactor = 0.8;
+    SetupMeshFile(planet, getColor(1, 1, 1));
+    SetupTextureFile(planet);
+    planet->orbitDuration = 3000;
+    planet->rotationDuration = 750;
+    SetTranslation(0, 0, 0, planet->orbitBaseOffset);
+    planet->ellipseForm[0] = 60; //a
+    planet->ellipseForm[1] = 40; //b
+
+    //pluto init
+    planet = &planets[pluto];
+    planet->meshFile = "models/Earth.obj";
+    planet->TextureFile = "data/154.bmp";
+    planet->NormalTextureFile = "data/154_norm.bmp";
+    planet->meshScale = .03;
+    planet->ambientFactor = 0.2;
+    planet->diffuseFactor = 0.8;
+    planet->specularFactor = 0.8;
+    SetupMeshFile(planet, getColor(1, 1, 1));
+    SetupTextureFile(planet);
+    SetTranslation(50, 0, 0, planet->Translate);
+    planet->orbitDuration = 10000;
+    planet->rotationDuration = 350;
+    planet->inclination = 45;
+
+    planet = &planets[plutomoon2];
+    planet->meshFile = "models/Earth.obj";
+    planet->meshScale = .01;
+    planet->TextureFile = "data/161b.bmp";
+    planet->NormalTextureFile = "data/161_norm.bmp";
+    planet->ambientFactor = 0.2;
+    planet->diffuseFactor = 0.8;
+    planet->specularFactor = 0.8;
+    SetupTextureFile(planet);
+    SetupMeshFile(planet, getColor(1, 1, 1));
+    SetTranslation(3, 0, 0, planet->Translate);
+    planet->orbitDuration = 1000;
+    planet->rotateAround = pluto;
+
+    planet = &planets[plutomoon];
+    planet->meshFile = "models/Earth.obj";
+    planet->meshScale = .016;
+    planet->TextureFile = "data/151.bmp";
+    planet->NormalTextureFile = "data/151_norm.bmp";
+    planet->ambientFactor = 0.2;
+    planet->diffuseFactor = 0.8;
+    planet->specularFactor = 0.8;
+    SetupTextureFile(planet);
+    SetupMeshFile(planet, getColor(1, 1, 1));
+    SetTranslation(-3, 0, 0, planet->Translate);
+    planet->orbitDuration = 1100;
+    planet->rotateAround = pluto;
+    planet->inclination = 30;
+
+
+    planet = &planets[submarine];
+    planet->meshFile = "models/submarine.obj";
+    planet->meshScale = .3;
+    planet->TextureFile = "data/submarine.bmp";
+    planet->NormalTextureFile = "data/submarine_normal.bmp";
+    planet->ambientFactor = 0.2;
+    planet->diffuseFactor = 0.8;
+    planet->specularFactor = 0.8;
+    SetupTextureFile(planet);
+    SetupMeshFile(planet, getColor(1, 0, 0));
+    SetTranslation(-80, 0, 0, planet->Translate);
+    planet->orbitDuration = 9100;
+    planet->inclination = 45;
+    planet->rotateAround = sun;
+    planet->rotationDuration = 1;
+
+    planet = &planets[exo];
+    planet->meshFile = "models/Earth.obj";
+    planet->meshScale = .06;
+    planet->TextureFile = "data/184.bmp";
+    planet->NormalTextureFile = "data/184_norm.bmp";
+    planet->ambientFactor = 1;
+    planet->diffuseFactor = 0.8;
+    planet->specularFactor = 0;
+    SetupTextureFile(planet);
+    SetupMeshFile(planet, getColor(1, 1, 0));
+    SetTranslation(500, 0, 0, planet->Translate);
+    planet->orbitDuration = 8100;
+    planet->inclination = 5;
+    planet->rotateAround = sun;
+    planet->rotationDuration = 1;
+
 }
 
 /**
@@ -783,21 +852,20 @@ void InitializePlanets() {
 void ShowControlsInfo() {
     printf(
             "^       -> Reset Camera to center of sun\n"
-            "0-4     -> Follow a planet with camera\n"
-            "' '     -> Disable fixed camera\n"
-            "w/a/s/d -> Move along X/Y\n"
-            "y/x     -> Move along Z\n"
+            "0-%d     -> Follow a planet with camera\n"
+            "w/a/s/d -> Move forward/left/back/right\n"
+            "y/x     -> Move up and down\n"
             "q/e     -> Rotate\n"
             "\n"
-            "Mouse-Controls are:\n"
-            "LMB     -> Move along X/Y\n"
-            "RMB     -> Move along Z\n"
+            "Mouse-Controls: (Drag do move):\n"
+            "LMB     -> Move forward/left/back/right\n"
+            "RMB     -> Move along Up, down\n"
             "MMB     -> Rotate\n"
             "\n"
             "Light-Controls are\n"
-            "u/j     -> Ambient\n"
-            "i/k     -> Diffuse\n"
-            "o/l     -> Specular\n");
+            "u/j     -> Ambient  +/-\n"
+            "i/k     -> Diffuse  +/-\n"
+            "o/l     -> Specular +/-\n", nbPlanets - 1);
 }
 
 /**
@@ -1460,103 +1528,82 @@ void Keyboard(unsigned char key, int x, int y) {
     /* Here we change the rotation axis when a key is pressed */
     float RotationMatrix[16];
 
-    switch (key) {
-        case '0':
-            camera_following = sun;
-            break;
+    if (key >= '0' && key < (nbPlanets + '0')) {
+        camera_following = key - '0';
+    } else {
+        planetNames oldcamfollow = camera_following;
+        camera_following = -1;
 
-        case '1':
-            camera_following = earth;
-            break;
+        switch (key) {
+            case '^':
+                SetRotationX(15, RotationMatrix);
+                SetTranslation(CameraPoseChange[0], CameraPoseChange[1], CameraPoseChange[2], ViewMatrix);
+                MultiplyMatrix(RotationMatrix, ViewMatrix, ViewMatrix);
+                break;
 
-        case '2':
-            camera_following = moon;
-            break;
+            case 'w':
+                CameraPoseChange[2] += walkspeed;
+                PositionCamera();
+                break;
 
-        case '3':
-            camera_following = uranus;
-            break;
+            case 's':
+                CameraPoseChange[2] -= walkspeed;
+                PositionCamera();
+                break;
 
-        case '4':
-            camera_following = pluto;
-            break;
+            case 'a':
+                CameraPoseChange[0] += walkspeed;
+                PositionCamera();
+                break;
 
+            case 'd':
+                CameraPoseChange[0] -= walkspeed;
+                PositionCamera();
+                break;
 
-        case '^':
-            camera_following = -1;
+            case 'q':
+                CameraPoseChange[4] -= walkspeed * 5;
+                PositionCamera();
+                break;
+            case 'e':
+                CameraPoseChange[4] += walkspeed * 5;
+                PositionCamera();
+                break;
 
-            SetRotationX(15, RotationMatrix);
-            SetTranslation(CameraPoseChange[0], CameraPoseChange[1], CameraPoseChange[2], ViewMatrix);
-            MultiplyMatrix(RotationMatrix, ViewMatrix, ViewMatrix);
+            case 'y':
+                CameraPoseChange[1] += walkspeed;
+                PositionCamera();
+                break;
+            case 'x':
+                CameraPoseChange[1] -= walkspeed;
+                PositionCamera();
+                break;
 
-            break;
+            case 'u':
+                updateShadingCoefficient(ambient, DELTA);
+                break;
+            case 'j':
+                updateShadingCoefficient(ambient, -DELTA);
+                break;
 
-        case ' ':
-            camera_following = -1;
-            break;
+            case 'i':
+                updateShadingCoefficient(diffuse, DELTA);
+                break;
+            case 'k':
+                updateShadingCoefficient(diffuse, -DELTA);
+                break;
 
-        case 'w':
-            CameraPoseChange[2] += walkspeed;
-            PositionCamera();
-            break;
-
-        case 's':
-            CameraPoseChange[2] -= walkspeed;
-            PositionCamera();
-            break;
-
-        case 'a':
-            CameraPoseChange[0] += walkspeed;
-            PositionCamera();
-            break;
-
-        case 'd':
-            CameraPoseChange[0] -= walkspeed;
-            PositionCamera();
-            break;
-
-        case 'q':
-            CameraPoseChange[4] -= walkspeed * 5;
-            PositionCamera();
-            break;
-        case 'e':
-            CameraPoseChange[4] += walkspeed * 5;
-            PositionCamera();
-            break;
-
-        case 'y':
-            CameraPoseChange[1] += walkspeed;
-            PositionCamera();
-            break;
-        case 'x':
-            CameraPoseChange[1] -= walkspeed;
-            PositionCamera();
-            break;
-
-        case 'u':
-            updateShadingCoefficient(ambient, DELTA);
-            break;
-        case 'j':
-            updateShadingCoefficient(ambient, -DELTA);
-            break;
-
-        case 'i':
-            updateShadingCoefficient(diffuse, DELTA);
-            break;
-        case 'k':
-            updateShadingCoefficient(diffuse, -DELTA);
-            break;
-
-        case 'o':
-            updateShadingCoefficient(specular, DELTA);
-            break;
-        case 'l':
-            updateShadingCoefficient(specular, -DELTA);
-            break;
-        default:
-            break;
+            case 'o':
+                updateShadingCoefficient(specular, DELTA);
+                break;
+            case 'l':
+                updateShadingCoefficient(specular, -DELTA);
+                break;
+            default:
+                camera_following = oldcamfollow;
+                break;
+        }
     }
-
     glutPostRedisplay();
 }
 
