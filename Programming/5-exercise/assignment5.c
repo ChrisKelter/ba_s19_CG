@@ -821,7 +821,7 @@ void InitializePlanets() {
     planet->diffuseFactor = 0.8;
     planet->specularFactor = 0.8;
     SetupTextureFile(planet);
-    SetupMeshFile(planet, getColor(1, 0, 0));
+    SetupMeshFile(planet, getColor(1, 1, 0));
     SetTranslation(-80, 0, 0, planet->Translate);
     planet->orbitDuration = 9100;
     planet->inclination = 45;
@@ -837,7 +837,7 @@ void InitializePlanets() {
     planet->diffuseFactor = 0.8;
     planet->specularFactor = 0;
     SetupTextureFile(planet);
-    SetupMeshFile(planet, getColor(1, 1, 0));
+    SetupMeshFile(planet, getColor(1, 0, 0));
     SetTranslation(500, 0, 0, planet->Translate);
     planet->orbitDuration = 8100;
     planet->inclination = 5;
@@ -1458,8 +1458,6 @@ GLboolean guiButtonCheck(int x, int y) {
     ButtonAction action = NOTHING;
     int buttonWidth = 18;
     int buttonHeight = 9;
-
-    printf("clicked on x:%d, y: %d\n", x, y);
 
     // buttonaction, startx, starty
     int buttons[][3] = {{ambientMinus,  97,  9},
