@@ -48,8 +48,8 @@
 \begin{document}
 \section{Introduction}
 In this project an animated solar system has been build with OpenGL 3.3 and GLSL 3.3.For the solar system 8 objects have been implemented: \\
-\textit{sun} is center of solar system, \textit{earth} with one moon, \textit{pluto} with inclined orbit and 2 moons, \textit{uranus} with elliptic orbit, \textit{submarine} and \textit{exo} is the farthest. \\
-In this report gives an overview of all implemented features.
+\textit{sun} is center of solar system, \textit{earth} with one moon, \textit{pluto} with inclined orbit and 2 moons, \textit{uranus} with elliptic orbit, \textit{submarine} and \textit{exo} is the farthest. \\ \\
+This report gives an overview of all implemented features.
 \section{Basic features}
 \subsection{Planet follow mode}
 To follow a planet with the camera a user can press a number between 0 for Sun and 8 for Exo. The camera gets placed at the corresponding  planet position, then translated out an up a bit. Finally it gets  rotated to face into the direction of the Sun.
@@ -64,29 +64,16 @@ vec4 TexColor = texture2D(myTextureSampler, UVcoords)
 FragColor = 0.5*vec4(vColor*diffusePart + 
 	specularPart + ambientPart, 1.0) + 0.5*TexColor
 \end{lstlisting}
+\newpage
 \subsection{Mouse and Keyboard Controls}
 The following Mouse- and Keyboard controls have been implemented:
 \begin{itemize}
-\item Keyboard-Controls to change position of camera:
-\begin{itemize}
-\item[\^{}] Reset Camera to center of sun
-\item[0-7] Follow a planet with camera
-\item[w/a/s/d] Move forward/left/back/right
-\item[y/x] Move up and down
-\item[q/e] Rotate
-\end{itemize}
-\item Keyboard-Controls to change light factors of \textit{Blinn-Phong-Shading}
-\begin{itemize}
-\item[u/j] Ambient +/-
-\item[i/k] Diffuse +/-
-\item[o/l]Specular +/-
-\end{itemize}
-\item Mouse-Controls - drag to move
-\begin{itemize}
-\item[LMB] Move forward/left/back/right
-\item[RMB] Move along Up, down
-\item[MMB] Rotate
-\end{itemize}
+\item Keyboard-Controls to change position of camera: \\
+Reset Camera to center of sun, Follow a planet with camera, Move forward/left/back/right, Move up and down, Rotate
+\item Keyboard-Controls to change light factors of \textit{Blinn-Phong-Shading}:\\
+Ambient, Diffuse, Specular
+\item Mouse-Controls - drag to move \\
+Move forward/left/back/right, Move along Up, down, Rotate
 \end{itemize} 
 \section{Advanced features}
 \subsection{GUI for lighting coefficients}
