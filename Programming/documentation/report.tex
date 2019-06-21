@@ -1,0 +1,55 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage{fullpage}
+\usepackage[top=2cm, bottom=4.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{listings}
+\usepackage[english,ngerman]{babel}
+\usepackage{amsmath,amsthm,amsfonts,amssymb,amscd}
+\usepackage{lastpage}
+\usepackage{enumerate}
+\usepackage{fancyhdr}
+\usepackage{mathrsfs}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usepackage{gensymb} % for degree symbol
+
+\lstdefinestyle{Python}{
+    language        = Python,
+    frame           = lines, 
+    basicstyle      = \footnotesize,
+    keywordstyle    = \color{blue},
+    stringstyle     = \color{green},
+    commentstyle    = \color{red}\ttfamily
+}
+
+\setlength{\parindent}{0.0in}
+\setlength{\parskip}{0.05in}
+
+\newcommand\course{RNIT}
+\newcommand\sheetnr{10}
+\newcommand\authorOne{Oskar Neuhuber (11722385)}
+\newcommand\authorTwo{Christopher Kelter (11722390)}
+\newcommand\authorThree{Johannes Waldinger (11723039)}
+\pagestyle{fancyplain}
+\headheight 35pt
+\lhead{\authorThree \\  \authorTwo \\ \authorOne}
+\chead{\textbf{\Large Aufgabenzettel \sheetnr}}
+\rhead{\course \\ \today}
+\lfoot{}
+\cfoot{\small\thepage}
+\rfoot{}
+\headsep 1.5em
+
+\renewcommand\thesubsection{\alph{subsection})}
+\begin{document}
+\section{TSL}
+\input{1-tsl.tex}
+\section{Build your own Jodel}
+\input{2-jodel.tex}
+\end{document}
