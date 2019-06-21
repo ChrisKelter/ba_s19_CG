@@ -1,0 +1,10 @@
+\BOOKMARK [1][-]{section.1}{Introduction}{}% 1
+\BOOKMARK [1][-]{section.2}{Basic features}{}% 2
+\BOOKMARK [2][-]{subsection.2.1}{Planet follow mode}{section.2}% 3
+\BOOKMARK [2][-]{subsection.2.2}{Blinn-Phong-Shading}{section.2}% 4
+\BOOKMARK [2][-]{subsection.2.3}{Textures}{section.2}% 5
+\BOOKMARK [2][-]{subsection.2.4}{Mouse and Keyboard Controls}{section.2}% 6
+\BOOKMARK [1][-]{section.3}{Advanced features}{}% 7
+\BOOKMARK [2][-]{subsection.3.1}{GUI for lighting coefficients}{section.3}% 8
+\BOOKMARK [2][-]{subsection.3.2}{Skybox}{section.3}% 9
+\BOOKMARK [2][-]{subsection.3.3}{Normal Mapping}{section.3}% 10

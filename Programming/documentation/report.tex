@@ -2,7 +2,7 @@
 \usepackage{fullpage}
 \usepackage[top=2cm, bottom=4.5cm, left=2.5cm, right=2.5cm]{geometry}
 \usepackage{listings}
-\usepackage[english,ngerman]{babel}
+\usepackage[english]{babel}
 \usepackage{amsmath,amsthm,amsfonts,amssymb,amscd}
 \usepackage{lastpage}
 \usepackage{enumerate}
@@ -31,25 +31,66 @@
 \setlength{\parindent}{0.0in}
 \setlength{\parskip}{0.05in}
 
-\newcommand\course{RNIT}
-\newcommand\sheetnr{10}
+\newcommand\course{Computer Graphics}
+\newcommand\sheetnr{5}
 \newcommand\authorOne{Oskar Neuhuber (11722385)}
 \newcommand\authorTwo{Christopher Kelter (11722390)}
-\newcommand\authorThree{Johannes Waldinger (11723039)}
 \pagestyle{fancyplain}
 \headheight 35pt
-\lhead{\authorThree \\  \authorTwo \\ \authorOne}
-\chead{\textbf{\Large Aufgabenzettel \sheetnr}}
+\lhead{\authorTwo \\ \authorOne}
+\chead{\textbf{\Large Report }}
 \rhead{\course \\ \today}
 \lfoot{}
 \cfoot{\small\thepage}
 \rfoot{}
 \headsep 1.5em
 
-\renewcommand\thesubsection{\alph{subsection})}
 \begin{document}
-\section{TSL}
-\input{1-tsl.tex}
-\section{Build your own Jodel}
-\input{2-jodel.tex}
+\section{Introduction}
+In this project an animated solar system has been build with OpenGL 3.3 and GLSL 3.3.For the solar system 8 objects have been implemented: \\
+\textit{sun} is center of solar system, \textit{earth} with one moon, \textit{pluto} with inclined orbit and 2 moons, \textit{uranus} with elliptic orbit, \textit{submarine}, \textit{exo} is the farthest
+\section{Basic features}
+\subsection{Planet follow mode}
+
+\subsection{Blinn-Phong-Shading}
+Instead of \textit{Gouraud-Shading} \textbf{Blinn-Phong-Shading} has been implemented. To get the Blinn-Phong-Shading the following parts have been put from the vertex- to the fragment-shader: 
+\textit{Ambient term, Diffuse term, Specular term} \\
+Due to performance reasons as less calculations as possible has been put to the fragment-shader.
+\subsection{Textures}
+To add \textit{Textures } to the meshes the following has been added to the fragment-shader of the Blinn-Phong-Shader:
+\begin{lstlisting}
+vec4 TexColor = texture2D(myTextureSampler, UVcoords)
+FragColor = 0.5*vec4(vColor*diffusePart + 
+	specularPart + ambientPart, 1.0) + 0.5*TexColor
+\end{lstlisting}
+\subsection{Mouse and Keyboard Controls}
+The following Mouse- and Keyboard controls have been implemented:
+\begin{itemize}
+\item Keyboard-Controls to change position of camera:
+\begin{itemize}
+\item[\^{}] Reset Camera to center of sun
+\item[0-7] Follow a planet with camera
+\item[w/a/s/d] Move forward/left/back/right
+\item[y/x] Move up and down
+\item[q/e] Rotate
+\end{itemize}
+\item Keyboard-Controls to change light factors of \textit{Blinn-Phong-Shading}
+\begin{itemize}
+\item[u/j] Ambient +/-
+\item[i/k] Diffuse +/-
+\item[o/l]Specular +/-
+\end{itemize}
+\item Mouse-Controls - drag to move
+\begin{itemize}
+\item[LMB] Move forward/left/back/right
+\item[RMB] Move along Up, down
+\item[MMB] Rotate
+\end{itemize}
+\end{itemize} 
+\section{Advanced features}
+\subsection{GUI for lighting coefficients}
+
+\subsection{Skybox}
+
+\subsection{Normal Mapping}
 \end{document}
