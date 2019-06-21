@@ -48,16 +48,17 @@
 \begin{document}
 \section{Introduction}
 In this project an animated solar system has been build with OpenGL 3.3 and GLSL 3.3.For the solar system 8 objects have been implemented: \\
-\textit{sun} is center of solar system, \textit{earth} with one moon, \textit{pluto} with inclined orbit and 2 moons, \textit{uranus} with elliptic orbit, \textit{submarine}, \textit{exo} is the farthest
+\textit{sun} is center of solar system, \textit{earth} with one moon, \textit{pluto} with inclined orbit and 2 moons, \textit{uranus} with elliptic orbit, \textit{submarine} and \textit{exo} is the farthest. \\
+In this report gives an overview of all implemented features.
 \section{Basic features}
 \subsection{Planet follow mode}
-
+To follow a planet with the camera a user can press a number between 0 for Sun and 8 for Exo. The camera gets placed at the corresponding  planet position, then translated out an up a bit. Finally it gets  rotated to face into the direction of the Sun.
 \subsection{Blinn-Phong-Shading}
 Instead of \textit{Gouraud-Shading} \textbf{Blinn-Phong-Shading} has been implemented. To get the Blinn-Phong-Shading the following parts have been put from the vertex- to the fragment-shader: 
 \textit{Ambient term, Diffuse term, Specular term} \\
 Due to performance reasons as less calculations as possible has been put to the fragment-shader.
 \subsection{Textures}
-To add \textit{Textures } to the meshes the following has been added to the fragment-shader of the Blinn-Phong-Shader:
+To add \textit{Textures } to the meshes the following has been added to the fragment-shader of the Blinn-Phong-Shader, which reads the color at UVcoords position in the texture and adds it to the FragColor:
 \begin{lstlisting}
 vec4 TexColor = texture2D(myTextureSampler, UVcoords)
 FragColor = 0.5*vec4(vColor*diffusePart + 
@@ -89,8 +90,9 @@ The following Mouse- and Keyboard controls have been implemented:
 \end{itemize} 
 \section{Advanced features}
 \subsection{GUI for lighting coefficients}
-
+For the GUI to set the lighting coefficients of the \textit{Blinn-Phong-Shading} and the speed a new shader has been created, which is responsible for displaying a white quad-mesh. By clicking on the position of the + or - of the coefficient the value will be increased or decreased.
 \subsection{Skybox}
-
+For the skybox a new Shader has been created, which is responsible to display the Quad-Mesh of the Skybox. The Textures has been added as \textit{Cube-Map}. The \textit{ViewMatrix} without the transformationpart has been multiplied with the \textit{ViewMatrix} of the skybox, so the skybox is stabilised and not moving \textit{forward/left/back/right}, if the user moves in these directions.
 \subsection{Normal Mapping}
+For \textit{Normal Mapping} the \textbf{tangent} and \textbf{bitangent} vectors for each object have been calculated in the function for reading the mesh files and saved them for each object. The \textit{tangent} and \textit{bitangent} vectors have been passed to the modified Blinn-Phong-Schader as vertex attributes. With the 2 vectors and the normal vector the TBN-Matrix has been computed in the vertex shader. The inverse of the TBN-Matrix has been multiplied to the light position and light direction. Additional to calculating the \textit{tangent} and \textit{bitangent} an second textrue of each mesh has been added at Texture position 1. The second texture is the new normal in the fragmentshader.
 \end{document}
